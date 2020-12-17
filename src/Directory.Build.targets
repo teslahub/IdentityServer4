@@ -21,7 +21,7 @@
     <PackageReference Update="xunit" Version="2.4.1" />
     <PackageReference Update="xunit.runner.visualstudio" Version="2.4.3" PrivateAssets="All" />
     <PackageReference Update="Moq" Version="4.15.2" />
-	<PackageReference Update="Testing.Dynamic.Json" Version="1.0.0-beta.1" />
+	<PackageReference Update="Testing.Dynamic.Json" Version="1.0.0-beta.2" />
 	
 	<!--sample -->
 	<PackageReference Update="Serilog" Version="2.9.0" />
