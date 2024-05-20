@@ -6,16 +6,29 @@ dotnet tool restore
 
 $version = dotnet minver || throw 'dotnet minver'
 
-$substitution = '${open}' + $version + '${close}'
-Write-Host "Update version by expression: $substitution"
+#$substitution = '${open}' + $version + '${close}'
+#Write-Host "Update version by expression: $substitution"
+#function UpdateVersion($targetFile, $substitution) {
+#$content = [System.IO.File]::ReadAllText($targetFile) -Replace '(?<open><IdentityServerVersion>)[^<]+(?<close></IdentityServerVersion>)', $substitution || throw "Read from $targetFile"
+#[System.IO.File]::WriteAllText($targetFile, $content) || throw "Write to $targetFile"
+#}
+#UpdateVersion ([System.IO.Path]::GetFullPath('src/Shared/Directory.Build.override.targets')) $substitution
+#UpdateVersion ([System.IO.Path]::GetFullPath('Directory.Build.override.targets')) $substitution
 
-function UpdateVersion($targetFile, $substitution) {
-    $content = [System.IO.File]::ReadAllText($targetFile) -Replace '(?<open><IdentityServerVersion>)[^<]+(?<close></IdentityServerVersion>)', $substitution || throw "Read from $targetFile"
+function UpdateVersion($targetFile, $version) {
+    $content = @"
+<Project>
+
+    <PropertyGroup>
+      <IdentityServerVersion>$version</IdentityServerVersion>
+    </PropertyGroup>
+  
+  </Project>  
+"@
     [System.IO.File]::WriteAllText($targetFile, $content) || throw "Write to $targetFile"
 }
 
-UpdateVersion ([System.IO.Path]::GetFullPath('src/Shared/Directory.Build.override.targets')) $substitution
-UpdateVersion ([System.IO.Path]::GetFullPath('Directory.Build.override.targets')) $substitution
+UpdateVersion ([System.IO.Path]::GetFullPath('Directory.Build.version.targets')) $version
 
 Push-Location ./src/Storage
 Invoke-Expression "./build.ps1 $args"

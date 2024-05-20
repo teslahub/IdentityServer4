@@ -4,6 +4,8 @@
     <IdentityServerVersion>6.*-*</IdentityServerVersion>
   </PropertyGroup>
 
+  <Import Project="$(MSBuildThisFileDirectory)Directory.Build.version.targets" Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.version.targets')" />
+
   <ItemGroup>  
     <!--identityserver4 -->
     <PackageReference Update="Tec.IdentityServer4" Version="$(IdentityServerVersion)" />

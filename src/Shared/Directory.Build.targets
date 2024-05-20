@@ -3,7 +3,11 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Common.props', '$(MSBuildThisFileDirectory)'))" Condition="'$(ImportedCommonProps)' == ''" />
 
   <Import Project="$(MSBuildThisFileDirectory)Directory.Build.initial.targets" Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.initial.targets')" />
-
+  
+  <PropertyGroup Condition="'$(PackageLibraryTargetFlag)' == ''">
+    <PackageLibraryTargetFlag>false</PackageLibraryTargetFlag>
+  </PropertyGroup>
+  
   <PropertyGroup Condition="'$(LatestDevFrameworkVersion)' == ''">
     <LatestDevFrameworkVersion>9.0.0-preview.1.*</LatestDevFrameworkVersion>
   </PropertyGroup>
@@ -39,7 +43,7 @@
     <!--the helpers -->
     <PackageReference Update="NetLah.Abstractions" Version="1.0.0" />
     <PackageReference Update="NetLah.Extensions.CommandLineUtils" Version="0.1.0-a1.2" />
-    <PackageReference Update="NetLah.Extensions.Configuration" Version="1.0.0-rc2" />
+    <PackageReference Update="NetLah.Extensions.Configuration" Version="1.0.0-rc3.2" />
     <PackageReference Update="NetLah.Extensions.EventAggregator" Version="1.0.0-rc2" />
     <PackageReference Update="NetLah.Extensions.HttpOverrides" Version="1.0.0-rc2" />
     <PackageReference Update="NetLah.Extensions.Logging.Reference" Version="1.0.0-rc2" />
