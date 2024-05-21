@@ -34,7 +34,7 @@ namespace build
 
             Target(Targets.Restore, () =>
             {
-                Run("dotnet", "restore -v n", echoPrefix: Prefix);
+                Run("dotnet", "restore -v n --no-cache", echoPrefix: Prefix);
             });
 
             Target(Targets.Build, DependsOn(Targets.Restore, Targets.CleanBuildOutput), () =>

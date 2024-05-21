@@ -16,16 +16,17 @@ $version = dotnet minver || throw 'dotnet minver'
 #UpdateVersion ([System.IO.Path]::GetFullPath('Directory.Build.override.targets')) $substitution
 
 function UpdateVersion($targetFile, $version) {
-    $content = @"
+  $content = @"
 <Project>
 
     <PropertyGroup>
       <IdentityServerVersion>$version</IdentityServerVersion>
     </PropertyGroup>
-  
-  </Project>  
+
+  </Project>
+
 "@
-    [System.IO.File]::WriteAllText($targetFile, $content) || throw "Write to $targetFile"
+  [System.IO.File]::WriteAllText($targetFile, $content) || throw "Write to $targetFile"
 }
 
 UpdateVersion ([System.IO.Path]::GetFullPath('Directory.Build.version.targets')) $version

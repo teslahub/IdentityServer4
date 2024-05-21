@@ -41,7 +41,6 @@
 
   <ItemGroup>
     <PackageReference Include="Tec.IdentityServer4.Storage" />
-    <PackageReference Include="IdentityModel" />
 
     <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" />
 
