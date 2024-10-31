@@ -6,6 +6,7 @@ on:
       - main
       - feature/**
       - dev*
+      - dev/*
     tags:
       - "*.*.*"
   pull_request:
@@ -19,7 +20,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runs-on: [macos-11, ubuntu-22.04, windows-latest]
+        #runs-on: [macos-11, ubuntu-22.04, windows-latest]
+        runs-on: [ubuntu-22.04, windows-latest]
     name: ${{ matrix.runs-on }}
     runs-on: ${{ matrix.runs-on }}
     steps:

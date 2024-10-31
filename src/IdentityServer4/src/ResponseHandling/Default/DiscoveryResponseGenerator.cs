@@ -1,7 +1,12 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Threading.Tasks;
 using IdentityModel;
 using IdentityServer4.Configuration;
 using IdentityServer4.Extensions;
@@ -10,11 +15,6 @@ using IdentityServer4.Stores;
 using IdentityServer4.Validation;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Threading.Tasks;
 
 namespace IdentityServer4.ResponseHandling
 {
@@ -334,9 +334,9 @@ namespace IdentityServer4.ResponseHandling
             }
 
             // custom entries
-            if (!Options.Discovery.CustomEntries.IsNullOrEmpty())
+            if (!Options.Discovery.CustomEntries.IsNullOrEmptyEx())
             {
-                foreach ((string key, object value) in Options.Discovery.CustomEntries)
+                foreach ((var key, var value) in Options.Discovery.CustomEntries)
                 {
                     if (entries.ContainsKey(key))
                     {
@@ -348,7 +348,7 @@ namespace IdentityServer4.ResponseHandling
                         {
                             if (customValueString.StartsWith("~/") && Options.Discovery.ExpandRelativePathsInCustomEntries)
                             {
-                                entries.Add(key, baseUrl + customValueString.Substring(2));
+                                entries.Add(key, baseUrl + customValueString[2..]);
                                 continue;
                             }
                         }
