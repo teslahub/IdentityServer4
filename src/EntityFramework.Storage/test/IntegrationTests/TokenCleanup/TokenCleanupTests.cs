@@ -22,12 +22,10 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.TokenCleanup
 
         public TokenCleanupTests(DatabaseProviderFixture<PersistedGrantDbContext> fixture) : base(fixture)
         {
-            foreach (var options in TestDatabaseProviders.SelectMany(x => x.Select(y => (DbContextOptions<PersistedGrantDbContext>)y)).ToList())
+            foreach (var options in TestDatabaseProviders)
             {
-                using (var context = new PersistedGrantDbContext(options, StoreOptions))
-                {
-                    context.Database.EnsureCreated();
-                }
+                using var context = new PersistedGrantDbContext(options, StoreOptions);
+                context.Database.EnsureCreated();
             }
         }
 
@@ -154,7 +152,7 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.TokenCleanup
                 new PersistedGrantDbContext(options, StoreOptions));
             services.AddTransient<IPersistedGrantStore, PersistedGrantStore>();
             services.AddTransient<IDeviceFlowStore, DeviceFlowStore>();
-            
+
             services.AddTransient<EntityFramework.TokenCleanupService>();
             services.AddSingleton(StoreOptions);
 

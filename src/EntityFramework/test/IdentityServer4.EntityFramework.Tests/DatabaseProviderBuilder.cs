@@ -11,6 +11,14 @@ namespace IdentityServer4.EntityFramework.IntegrationTests
     /// </summary>
     public class DatabaseProviderBuilder
     {
+#if NET9_0
+        private const string NetFrameworkTarget = "9.0";
+#elif NET8_0
+        private const string NetFrameworkTarget = "8.0";
+#else
+        private const string NetFrameworkTarget = "6.0";
+#endif
+
         public static DbContextOptions<T> BuildInMemory<T>(string name) where T : DbContext
         {
             var builder = new DbContextOptionsBuilder<T>();
@@ -21,7 +29,7 @@ namespace IdentityServer4.EntityFramework.IntegrationTests
         public static DbContextOptions<T> BuildSqlite<T>(string name) where T : DbContext
         {
             var builder = new DbContextOptionsBuilder<T>();
-            builder.UseSqlite($"Filename=./Test.IdentityServer4.EntityFramework-3.1.0.{name}.db");
+            builder.UseSqlite($"Filename=./Test.IdentityServer4.EntityFramework-{NetFrameworkTarget}.{name}.db");
             return builder.Options;
         }
 
@@ -29,14 +37,14 @@ namespace IdentityServer4.EntityFramework.IntegrationTests
         {
             var builder = new DbContextOptionsBuilder<T>();
             builder.UseSqlServer(
-                $@"Data Source=(LocalDb)\MSSQLLocalDB;database=Test.IdentityServer4.EntityFramework-3.1.0.{name};trusted_connection=yes;");
+                $@"Data Source=(LocalDb)\MSSQLLocalDB;database=Test.IdentityServer4.EntityFramework-{NetFrameworkTarget}.{name};trusted_connection=yes;");
             return builder.Options;
         }
 
         public static DbContextOptions<T> BuildAppVeyorSqlServer2016<T>(string name) where T : DbContext
         {
             var builder = new DbContextOptionsBuilder<T>();
-            builder.UseSqlServer($@"Server=(local)\SQL2016;Database=Test.IdentityServer4.EntityFramework-3.1.0.{name};User ID=sa;Password=Password12!");
+            builder.UseSqlServer($@"Server=(local)\SQL2016;Database=Test.IdentityServer4.EntityFramework-{NetFrameworkTarget}.{name};User ID=sa;Password=Password12!");
             return builder.Options;
         }
     }

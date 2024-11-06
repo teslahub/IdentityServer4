@@ -3,7 +3,6 @@
 
 
 using System;
-using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using IdentityServer4.EntityFramework.DbContexts;
@@ -21,28 +20,24 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
     {
         public ClientStoreTests(DatabaseProviderFixture<ConfigurationDbContext> fixture) : base(fixture)
         {
-            foreach (var options in TestDatabaseProviders.SelectMany(x => x.Select(y => (DbContextOptions<ConfigurationDbContext>) y)).ToList())
+            foreach (var options in TestDatabaseProviders)
             {
-                using (var context = new ConfigurationDbContext(options, StoreOptions))
-                {
-                    context.Database.EnsureCreated();
-                }
+                using var context = new ConfigurationDbContext(options, StoreOptions);
+                context.Database.EnsureCreated();
             }
         }
 
         [Theory, MemberData(nameof(TestDatabaseProviders))]
         public async Task FindClientByIdAsync_WhenClientDoesNotExist_ExpectNull(DbContextOptions<ConfigurationDbContext> options)
         {
-            using (var context = new ConfigurationDbContext(options, StoreOptions))
-            {
-                var store = new ClientStore(context, FakeLogger<ClientStore>.Create());
-                var client = await store.FindClientByIdAsync(Guid.NewGuid().ToString());
-                client.Should().BeNull();
-            }
+            using var context = new ConfigurationDbContext(options, StoreOptions);
+            var store = new ClientStore(context, FakeLogger<ClientStore>.Create());
+            var client = await store.FindClientByIdAsync(Guid.NewGuid().ToString());
+            client.Should().BeNull();
         }
 
         [Theory, MemberData(nameof(TestDatabaseProviders))]
-        public async Task FindClientByIdAsync_WhenClientExists_ExpectClientRetured(DbContextOptions<ConfigurationDbContext> options)
+        public async Task FindClientByIdAsync_WhenClientExists_ExpectClientReturned(DbContextOptions<ConfigurationDbContext> options)
         {
             var testClient = new Client
             {
@@ -73,15 +68,15 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
             {
                 ClientId = "properties_test_client",
                 ClientName = "Properties Test Client",
-                AllowedCorsOrigins = {"https://localhost"},
+                AllowedCorsOrigins = { "https://localhost" },
                 AllowedGrantTypes = GrantTypes.HybridAndClientCredentials,
-                AllowedScopes = {"openid", "profile", "api1"},
-                Claims = {new ClientClaim("test", "value")},
-                ClientSecrets = {new Secret("secret".Sha256())},
-                IdentityProviderRestrictions = {"AD"},
-                PostLogoutRedirectUris = {"https://locahost/signout-callback"},
-                Properties = {{"foo1", "bar1"}, {"foo2", "bar2"},},
-                RedirectUris = {"https://locahost/signin"}
+                AllowedScopes = { "openid", "profile", "api1" },
+                Claims = { new ClientClaim("test", "value") },
+                ClientSecrets = { new Secret("secret".Sha256()) },
+                IdentityProviderRestrictions = { "AD" },
+                PostLogoutRedirectUris = { "https://locahost/signout-callback" },
+                Properties = { { "foo1", "bar1" }, { "foo2", "bar2" }, },
+                RedirectUris = { "https://locahost/signin" }
             };
 
             using (var context = new ConfigurationDbContext(options, StoreOptions))
@@ -107,11 +102,11 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
             {
                 ClientId = "test_client_with_uris",
                 ClientName = "Test client with URIs",
-                AllowedScopes = {"openid", "profile", "api1"},
+                AllowedScopes = { "openid", "profile", "api1" },
                 AllowedGrantTypes = GrantTypes.CodeAndClientCredentials
             };
 
-            for (int i = 0; i < 50; i++)
+            for (var i = 0; i < 50; i++)
             {
                 testClient.RedirectUris.Add($"https://localhost/{i}");
                 testClient.PostLogoutRedirectUris.Add($"https://localhost/{i}");
@@ -122,7 +117,7 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
             {
                 context.Clients.Add(testClient.ToEntity());
 
-                for (int i = 0; i < 50; i++)
+                for (var i = 0; i < 50; i++)
                 {
                     context.Clients.Add(new Client
                     {
@@ -138,7 +133,7 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
 
                 context.SaveChanges();
             }
-            
+
             using (var context = new ConfigurationDbContext(options, StoreOptions))
             {
                 var store = new ClientStore(context, FakeLogger<ClientStore>.Create());

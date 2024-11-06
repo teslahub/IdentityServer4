@@ -21,10 +21,10 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
     {
         public ScopeStoreTests(DatabaseProviderFixture<ConfigurationDbContext> fixture) : base(fixture)
         {
-            foreach (var options in TestDatabaseProviders.SelectMany(x => x.Select(y => (DbContextOptions<ConfigurationDbContext>)y)).ToList())
+            foreach (var options in TestDatabaseProviders)
             {
-                using (var context = new ConfigurationDbContext(options, StoreOptions))
-                    context.Database.EnsureCreated();
+                using var context = new ConfigurationDbContext(options, StoreOptions);
+                context.Database.EnsureCreated();
             }
         }
 
@@ -36,7 +36,7 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
                 DisplayName = Guid.NewGuid().ToString(),
                 Description = Guid.NewGuid().ToString(),
                 ShowInDiscoveryDocument = true,
-                UserClaims = 
+                UserClaims =
                 {
                     JwtClaimTypes.Subject,
                     JwtClaimTypes.Name,
@@ -49,7 +49,7 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
             return new ApiResource()
             {
                 Name = Guid.NewGuid().ToString(),
-                ApiSecrets = new List<Secret> { new Secret("secret".ToSha256()) },
+                ApiSecrets = new List<Secret> { new("secret".ToSha256()) },
                 Scopes = { Guid.NewGuid().ToString() },
                 UserClaims =
                 {
@@ -58,7 +58,7 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
                 }
             };
         }
-        
+
         private static ApiScope CreateApiScopeTestResource()
         {
             return new ApiScope()
@@ -345,7 +345,7 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
                 context.IdentityResources.Add(hiddenIdentityResource.ToEntity());
                 context.ApiResources.Add(hiddenApiResource.ToEntity());
                 context.ApiScopes.Add(hiddenApiScope.ToEntity());
-                
+
                 context.SaveChanges();
             }
 

@@ -5,16 +5,15 @@
 using System;
 using System.Collections.Generic;
 using IdentityServer4.EntityFramework.DbContexts;
-using IdentityServer4.EntityFramework.Mappers;
-using IdentityServer4.Models;
-using Microsoft.EntityFrameworkCore;
-using Xunit;
-using System.Linq;
-using IdentityServer4.EntityFramework.Options;
-using Microsoft.AspNetCore.Http;
-using Microsoft.Extensions.DependencyInjection;
 using IdentityServer4.EntityFramework.Interfaces;
+using IdentityServer4.EntityFramework.Mappers;
+using IdentityServer4.EntityFramework.Options;
 using IdentityServer4.EntityFramework.Services;
+using IdentityServer4.Models;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
 
 namespace IdentityServer4.EntityFramework.IntegrationTests.Services
 {
@@ -22,10 +21,10 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Services
     {
         public CorsPolicyServiceTests(DatabaseProviderFixture<ConfigurationDbContext> fixture) : base(fixture)
         {
-            foreach (var options in TestDatabaseProviders.SelectMany(x => x.Select(y => (DbContextOptions<ConfigurationDbContext>)y)).ToList())
+            foreach (var options in TestDatabaseProviders)
             {
-                using (var context = new ConfigurationDbContext(options, StoreOptions))
-                    context.Database.EnsureCreated();
+                using var context = new ConfigurationDbContext(options, StoreOptions);
+                context.Database.EnsureCreated();
             }
         }
 
@@ -58,8 +57,10 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Services
                 var svcs = new ServiceCollection();
                 svcs.AddSingleton<IConfigurationDbContext>(context);
                 ctx.RequestServices = svcs.BuildServiceProvider();
-                var ctxAccessor = new HttpContextAccessor();
-                ctxAccessor.HttpContext = ctx;
+                var ctxAccessor = new HttpContextAccessor
+                {
+                    HttpContext = ctx
+                };
 
                 var service = new CorsPolicyService(ctxAccessor, FakeLogger<CorsPolicyService>.Create());
                 result = service.IsOriginAllowedAsync(testCorsOrigin).Result;
@@ -89,8 +90,10 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Services
                 var svcs = new ServiceCollection();
                 svcs.AddSingleton<IConfigurationDbContext>(context);
                 ctx.RequestServices = svcs.BuildServiceProvider();
-                var ctxAccessor = new HttpContextAccessor();
-                ctxAccessor.HttpContext = ctx;
+                var ctxAccessor = new HttpContextAccessor
+                {
+                    HttpContext = ctx
+                };
 
                 var service = new CorsPolicyService(ctxAccessor, FakeLogger<CorsPolicyService>.Create());
                 result = service.IsOriginAllowedAsync("InvalidOrigin").Result;

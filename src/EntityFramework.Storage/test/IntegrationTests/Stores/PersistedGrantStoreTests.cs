@@ -14,7 +14,6 @@ using IdentityServer4.EntityFramework.Stores;
 using IdentityServer4.Models;
 using IdentityServer4.Stores;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.VisualStudio.TestPlatform.ObjectModel.DataCollection;
 using Xunit;
 
 namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
@@ -23,10 +22,10 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
     {
         public PersistedGrantStoreTests(DatabaseProviderFixture<PersistedGrantDbContext> fixture) : base(fixture)
         {
-            foreach (var options in TestDatabaseProviders.SelectMany(x => x.Select(y => (DbContextOptions<PersistedGrantDbContext>)y)).ToList())
+            foreach (var options in TestDatabaseProviders)
             {
-                using (var context = new PersistedGrantDbContext(options, StoreOptions))
-                    context.Database.EnsureCreated();
+                using var context = new PersistedGrantDbContext(options, StoreOptions);
+                context.Database.EnsureCreated();
             }
         }
 
@@ -195,7 +194,7 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
                 context.PersistedGrants.Add(persistedGrant.ToEntity());
                 context.SaveChanges();
             }
-            
+
             using (var context = new PersistedGrantDbContext(options, StoreOptions))
             {
                 var store = new PersistedGrantStore(context, FakeLogger<PersistedGrantStore>.Create());
@@ -223,9 +222,10 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
             using (var context = new PersistedGrantDbContext(options, StoreOptions))
             {
                 var store = new PersistedGrantStore(context, FakeLogger<PersistedGrantStore>.Create());
-                await store.RemoveAllAsync(new PersistedGrantFilter { 
-                    SubjectId = persistedGrant.SubjectId, 
-                    ClientId = persistedGrant.ClientId 
+                await store.RemoveAllAsync(new PersistedGrantFilter
+                {
+                    SubjectId = persistedGrant.SubjectId,
+                    ClientId = persistedGrant.ClientId
                 });
             }
 
@@ -250,10 +250,12 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
             using (var context = new PersistedGrantDbContext(options, StoreOptions))
             {
                 var store = new PersistedGrantStore(context, FakeLogger<PersistedGrantStore>.Create());
-                await store.RemoveAllAsync(new PersistedGrantFilter { 
-                    SubjectId = persistedGrant.SubjectId, 
-                    ClientId = persistedGrant.ClientId, 
-                    Type = persistedGrant.Type });
+                await store.RemoveAllAsync(new PersistedGrantFilter
+                {
+                    SubjectId = persistedGrant.SubjectId,
+                    ClientId = persistedGrant.ClientId,
+                    Type = persistedGrant.Type
+                });
             }
 
             using (var context = new PersistedGrantDbContext(options, StoreOptions))
@@ -269,21 +271,19 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
         {
             void PopulateDb()
             {
-                using (var context = new PersistedGrantDbContext(options, StoreOptions))
-                {
-                    context.PersistedGrants.RemoveRange(context.PersistedGrants.ToArray());
-                    context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c1", sid: "s1", type: "t1").ToEntity());
-                    context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c1", sid: "s1", type: "t2").ToEntity());
-                    context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c1", sid: "s2", type: "t1").ToEntity());
-                    context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c1", sid: "s2", type: "t2").ToEntity());
-                    context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c2", sid: "s1", type: "t1").ToEntity());
-                    context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c2", sid: "s1", type: "t2").ToEntity());
-                    context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c2", sid: "s2", type: "t1").ToEntity());
-                    context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c2", sid: "s2", type: "t2").ToEntity());
-                    context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c3", sid: "s3", type: "t3").ToEntity());
-                    context.PersistedGrants.Add(CreateTestObject().ToEntity());
-                    context.SaveChanges();
-                }
+                using var context = new PersistedGrantDbContext(options, StoreOptions);
+                context.PersistedGrants.RemoveRange(context.PersistedGrants.ToArray());
+                context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c1", sid: "s1", type: "t1").ToEntity());
+                context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c1", sid: "s1", type: "t2").ToEntity());
+                context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c1", sid: "s2", type: "t1").ToEntity());
+                context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c1", sid: "s2", type: "t2").ToEntity());
+                context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c2", sid: "s1", type: "t1").ToEntity());
+                context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c2", sid: "s1", type: "t2").ToEntity());
+                context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c2", sid: "s2", type: "t1").ToEntity());
+                context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c2", sid: "s2", type: "t2").ToEntity());
+                context.PersistedGrants.Add(CreateTestObject(sub: "sub1", clientId: "c3", sid: "s3", type: "t3").ToEntity());
+                context.PersistedGrants.Add(CreateTestObject().ToEntity());
+                context.SaveChanges();
             }
 
             PopulateDb();
@@ -317,7 +317,8 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
 
                 await store.RemoveAllAsync(new PersistedGrantFilter
                 {
-                    SubjectId = "sub1", ClientId = "c1"
+                    SubjectId = "sub1",
+                    ClientId = "c1"
                 });
                 context.PersistedGrants.Count().Should().Be(6);
             }
@@ -370,7 +371,7 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
                 await store.RemoveAllAsync(new PersistedGrantFilter
                 {
                     SubjectId = "sub1",
-                    ClientId = "c1", 
+                    ClientId = "c1",
                     SessionId = "s1"
                 });
                 context.PersistedGrants.Count().Should().Be(8);
@@ -399,7 +400,7 @@ namespace IdentityServer4.EntityFramework.IntegrationTests.Stores
                 {
                     SubjectId = "sub1",
                     ClientId = "c1",
-                    SessionId = "s1", 
+                    SessionId = "s1",
                     Type = "t1"
                 });
                 context.PersistedGrants.Count().Should().Be(9);
