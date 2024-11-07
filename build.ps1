@@ -32,21 +32,36 @@ function UpdateVersion($targetFile, $version) {
 UpdateVersion ([System.IO.Path]::GetFullPath('Directory.Build.version.targets')) $version
 
 Push-Location ./src/Storage
+$global:LASTEXITCODE = 0
 Invoke-Expression "./build.ps1 $args"
+$success = $global:LASTEXITCODE
 Pop-Location
+if($success -ne 0) { exit 1 }
 
 Push-Location ./src/IdentityServer4
+$global:LASTEXITCODE = 0
 Invoke-Expression "./build.ps1 $args"
+$success = $global:LASTEXITCODE
 Pop-Location
+if($success -ne 0) { exit 1 }
 
 Push-Location ./src/EntityFramework.Storage
+$global:LASTEXITCODE = 0
 Invoke-Expression "./build.ps1 $args"
+$success = $global:LASTEXITCODE
 Pop-Location
+if($success -ne 0) { exit 1 }
 
 Push-Location ./src/EntityFramework
+$global:LASTEXITCODE = 0
 Invoke-Expression "./build.ps1 $args"
+$success = $global:LASTEXITCODE
 Pop-Location
+if($success -ne 0) { exit 1 }
 
 Push-Location ./src/AspNetIdentity
+$global:LASTEXITCODE = 0
 Invoke-Expression "./build.ps1 $args"
+$success = $global:LASTEXITCODE
 Pop-Location
+if($success -ne 0) { exit 1 }

@@ -13,7 +13,7 @@ namespace IdentityServer.UnitTests.Validation.EndSessionRequestValidation
         public TokenValidationResult AccessTokenValidationResult { get; set; } = new TokenValidationResult();
         public TokenValidationResult IdentityTokenValidationResult { get; set; } = new TokenValidationResult();
 
-        public Task<TokenValidationResult> ValidateAccessTokenAsync(string token, string expectedScope = null)
+        public Task<TokenValidationResult> ValidateAccessTokenAsync(string token, string expectedScope = null, string expectedAudience = null)
         {
             return Task.FromResult(AccessTokenValidationResult);
         }

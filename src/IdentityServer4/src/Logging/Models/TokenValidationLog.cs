@@ -15,6 +15,7 @@ namespace IdentityServer4.Logging.Models
 
         // access token
         public string AccessTokenType { get; set; }
+        public string ExpectedAudience { get; set; }
         public string ExpectedScope { get; set; }
         public string TokenHandle { get; set; }
         public string JwtId { get; set; }

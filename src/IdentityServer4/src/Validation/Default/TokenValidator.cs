@@ -1,24 +1,24 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
-using IdentityServer4.Extensions;
-using IdentityServer4.Models;
-using IdentityServer4.Services;
-using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using System.IdentityModel.Tokens.Jwt;
-using Microsoft.IdentityModel.Tokens;
-using IdentityServer4.Stores;
+using IdentityModel;
 using IdentityServer4.Configuration;
+using IdentityServer4.Extensions;
 using IdentityServer4.Logging.Models;
-using Microsoft.AspNetCore.Http;
+using IdentityServer4.Models;
+using IdentityServer4.Services;
+using IdentityServer4.Stores;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
+using Microsoft.IdentityModel.Tokens;
 
 namespace IdentityServer4.Validation
 {
@@ -120,16 +120,17 @@ namespace IdentityServer4.Validation
             return customResult;
         }
 
-        public async Task<TokenValidationResult> ValidateAccessTokenAsync(string token, string expectedScope = null)
+        public async Task<TokenValidationResult> ValidateAccessTokenAsync(string token, string expectedScope = null, string expectedAudience = null)
         {
             _logger.LogTrace("Start access token validation");
 
+            _log.ExpectedAudience = expectedAudience;
             _log.ExpectedScope = expectedScope;
             _log.ValidateLifetime = true;
 
             TokenValidationResult result;
 
-            if (token.Contains("."))
+            if (token.Contains('.'))
             {
                 if (token.Length > _options.InputLengthRestrictions.Jwt)
                 {
@@ -146,7 +147,8 @@ namespace IdentityServer4.Validation
                 _log.AccessTokenType = AccessTokenType.Jwt.ToString();
                 result = await ValidateJwtAsync(
                     token,
-                    await _keys.GetValidationKeysAsync());
+                    await _keys.GetValidationKeysAsync(),
+                    audience: expectedAudience);
             }
             else
             {
@@ -248,12 +250,20 @@ namespace IdentityServer4.Validation
             var handler = new JwtSecurityTokenHandler();
             handler.InboundClaimTypeMap.Clear();
 
+            var issuerUri = _context.HttpContext.GetIdentityServerIssuerUri();
+
             var parameters = new TokenValidationParameters
             {
-                ValidIssuer = _context.HttpContext.GetIdentityServerIssuerUri(),
+                ValidIssuer = issuerUri,
                 IssuerSigningKeys = validationKeys.Select(k => k.Key),
                 ValidateLifetime = validateLifetime
             };
+
+            if (!audience.IsPresent() && _options.EmitStaticAudienceClaim)
+            {
+                audience = string.Format(IdentityServerConstants.AccessTokenAudience, issuerUri.EnsureTrailingSlash());
+                _logger.LogTrace("Add static audience");
+            }
 
             if (audience.IsPresent())
             {
@@ -286,7 +296,7 @@ namespace IdentityServer4.Validation
 
                     }
                 }
-                
+
                 // if access token contains an ID, log it
                 var jwtId = id.FindFirst(JwtClaimTypes.JwtId);
                 if (jwtId != null)
@@ -307,7 +317,7 @@ namespace IdentityServer4.Validation
                 }
 
                 var claims = id.Claims.ToList();
-                
+
                 // check the scope format (array vs space delimited string)
                 var scopes = claims.Where(c => c.Type == JwtClaimTypes.Scope).ToArray();
                 if (scopes.Any())
@@ -317,7 +327,7 @@ namespace IdentityServer4.Validation
                         if (scope.Value.Contains(" "))
                         {
                             claims.Remove(scope);
-                            
+
                             var values = scope.Value.Split(' ', StringSplitOptions.RemoveEmptyEntries);
                             foreach (var value in values)
                             {
@@ -395,9 +405,9 @@ namespace IdentityServer4.Validation
         {
             var claims = new List<Claim>
             {
-                new Claim(JwtClaimTypes.Issuer, token.Issuer),
-                new Claim(JwtClaimTypes.NotBefore, new DateTimeOffset(token.CreationTime).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64),
-                new Claim(JwtClaimTypes.Expiration, new DateTimeOffset(token.CreationTime).AddSeconds(token.Lifetime).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
+                new(JwtClaimTypes.Issuer, token.Issuer),
+                new(JwtClaimTypes.NotBefore, new DateTimeOffset(token.CreationTime).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64),
+                new(JwtClaimTypes.Expiration, new DateTimeOffset(token.CreationTime).AddSeconds(token.Lifetime).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
             };
 
             foreach (var aud in token.Audiences)

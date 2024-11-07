@@ -1,10 +1,10 @@
-﻿using IdentityServer4.Models;
+﻿using System.Threading.Tasks;
+using IdentityServer4.Models;
 using IdentityServer4.Validation;
-using System.Threading.Tasks;
 
 namespace IdentityServer.UnitTests.Validation.Setup
 {
-    class TestTokenValidator : ITokenValidator
+    internal class TestTokenValidator : ITokenValidator
     {
         private readonly TokenValidationResult _result;
 
@@ -13,7 +13,7 @@ namespace IdentityServer.UnitTests.Validation.Setup
             _result = result;
         }
 
-        public Task<TokenValidationResult> ValidateAccessTokenAsync(string token, string expectedScope = null)
+        public Task<TokenValidationResult> ValidateAccessTokenAsync(string token, string expectedScope = null, string expectedAudience = null)
         {
             return Task.FromResult(_result);
         }
