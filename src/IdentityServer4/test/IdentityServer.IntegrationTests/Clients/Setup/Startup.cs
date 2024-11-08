@@ -1,4 +1,4 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
@@ -11,7 +11,7 @@ namespace IdentityServer.IntegrationTests.Clients.Setup
 {
     public class Startup
     {
-        static public ICustomTokenRequestValidator CustomTokenRequestValidator { get; set; } 
+        public static ICustomTokenRequestValidator CustomTokenRequestValidator { get; set; }
 
         public void ConfigureServices(IServiceCollection services)
         {
@@ -53,6 +53,9 @@ namespace IdentityServer.IntegrationTests.Clients.Setup
             {
                 builder.Services.AddTransient(r => CustomTokenRequestValidator);
             }
+
+            services.AddLegacyClockProvider();
+            //services.AddClockProvider();
         }
 
         public void Configure(IApplicationBuilder app)

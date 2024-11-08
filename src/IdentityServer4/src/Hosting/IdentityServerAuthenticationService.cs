@@ -1,19 +1,20 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Http;
+using System;
+using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using IdentityServer4.Services;
-using Microsoft.Extensions.Logging;
+using IdentityModel;
+using IdentityServer4.Configuration;
 using IdentityServer4.Configuration.DependencyInjection;
 using IdentityServer4.Extensions;
-using System;
-using IdentityModel;
-using System.Linq;
-using IdentityServer4.Configuration;
+using IdentityServer4.Services;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4.Hosting
 {
@@ -28,7 +29,7 @@ namespace IdentityServer4.Hosting
     {
         private readonly IAuthenticationService _inner;
         private readonly IAuthenticationSchemeProvider _schemes;
-        private readonly ISystemClock _clock;
+        private readonly IClockProvider _clock;
         private readonly IUserSession _session;
         private readonly IBackChannelLogoutService _backChannelLogoutService;
         private readonly IdentityServerOptions _options;
@@ -37,14 +38,14 @@ namespace IdentityServer4.Hosting
         public IdentityServerAuthenticationService(
             Decorator<IAuthenticationService> decorator,
             IAuthenticationSchemeProvider schemes,
-            ISystemClock clock,
+            IClockProvider clock,
             IUserSession session,
             IBackChannelLogoutService backChannelLogoutService,
             IdentityServerOptions options,
             ILogger<IdentityServerAuthenticationService> logger)
         {
             _inner = decorator.Instance;
-            
+
             _schemes = schemes;
             _clock = clock;
             _session = session;
@@ -74,7 +75,7 @@ namespace IdentityServer4.Hosting
             _logger.LogDebug("Augmenting SignInContext");
 
             AssertRequiredClaims(principal);
-            AugmentMissingClaims(principal, _clock.UtcNow.UtcDateTime);
+            AugmentMissingClaims(principal, _clock.GetUtcDateTime());
         }
 
         public async Task SignOutAsync(HttpContext context, string scheme, AuthenticationProperties properties)
@@ -109,8 +110,15 @@ namespace IdentityServer4.Hosting
         private void AssertRequiredClaims(ClaimsPrincipal principal)
         {
             // for now, we don't allow more than one identity in the principal/cookie
-            if (principal.Identities.Count() != 1) throw new InvalidOperationException("only a single identity supported");
-            if (principal.FindFirst(JwtClaimTypes.Subject) == null) throw new InvalidOperationException("sub claim is missing");
+            if (principal.Identities.Count() != 1)
+            {
+                throw new InvalidOperationException("only a single identity supported");
+            }
+
+            if (principal.FindFirst(JwtClaimTypes.Subject) == null)
+            {
+                throw new InvalidOperationException("sub claim is missing");
+            }
         }
 
         private void AugmentMissingClaims(ClaimsPrincipal principal, DateTime authTime)

@@ -1,17 +1,17 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 using IdentityModel;
 using IdentityServer4.Extensions;
 using IdentityServer4.Models;
 using IdentityServer4.Services;
 using IdentityServer4.Validation;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authentication;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4.ResponseHandling
 {
@@ -39,7 +39,7 @@ namespace IdentityServer4.ResponseHandling
         /// <summary>
         /// The clock
         /// </summary>
-        protected readonly ISystemClock Clock;
+        protected readonly IClockProvider Clock;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="AuthorizeInteractionResponseGenerator"/> class.
@@ -49,9 +49,9 @@ namespace IdentityServer4.ResponseHandling
         /// <param name="consent">The consent.</param>
         /// <param name="profile">The profile.</param>
         public AuthorizeInteractionResponseGenerator(
-            ISystemClock clock,
+            IClockProvider clock,
             ILogger<AuthorizeInteractionResponseGenerator> logger,
-            IConsentService consent, 
+            IConsentService consent,
             IProfileService profile)
         {
             Clock = clock;
@@ -83,7 +83,7 @@ namespace IdentityServer4.ResponseHandling
                     AuthorizationError.LoginRequired => OidcConstants.AuthorizeErrors.LoginRequired,
                     _ => OidcConstants.AuthorizeErrors.AccessDenied
                 };
-                
+
                 return new InteractionResponse
                 {
                     Error = error,
@@ -92,7 +92,7 @@ namespace IdentityServer4.ResponseHandling
             }
 
             var result = await ProcessLoginAsync(request);
-            
+
             if (!result.IsLogin && !result.IsError && !result.IsRedirect)
             {
                 result = await ProcessConsentAsync(request, consent);
@@ -105,7 +105,7 @@ namespace IdentityServer4.ResponseHandling
                 result = new InteractionResponse
                 {
                     Error = result.IsLogin ? OidcConstants.AuthorizeErrors.LoginRequired :
-                                result.IsConsent ? OidcConstants.AuthorizeErrors.ConsentRequired : 
+                                result.IsConsent ? OidcConstants.AuthorizeErrors.ConsentRequired :
                                     OidcConstants.AuthorizeErrors.InteractionRequired
                 };
             }
@@ -128,21 +128,21 @@ namespace IdentityServer4.ResponseHandling
                 // remove prompt so when we redirect back in from login page
                 // we won't think we need to force a prompt again
                 request.RemovePrompt();
-                
+
                 return new InteractionResponse { IsLogin = true };
             }
 
             // unauthenticated user
             var isAuthenticated = request.Subject.IsAuthenticated();
-            
+
             // user de-activated
-            bool isActive = false;
+            var isActive = false;
 
             if (isAuthenticated)
             {
                 var isActiveCtx = new IsActiveContext(request.Subject, request.Client, IdentityServerConstants.ProfileIsActiveCallers.AuthorizeEndpoint);
                 await Profile.IsActiveAsync(isActiveCtx);
-                
+
                 isActive = isActiveCtx.IsActive;
             }
 
@@ -178,7 +178,7 @@ namespace IdentityServer4.ResponseHandling
             if (request.MaxAge.HasValue)
             {
                 var authTime = request.Subject.GetAuthenticationTime();
-                if (Clock.UtcNow > authTime.AddSeconds(request.MaxAge.Value))
+                if (Clock.GetUtcNow() > authTime.AddSeconds(request.MaxAge.Value))
                 {
                     Logger.LogInformation("Showing login: Requested MaxAge exceeded.");
 
@@ -196,7 +196,7 @@ namespace IdentityServer4.ResponseHandling
                 }
             }
             // check external idp restrictions if user not using local idp
-            else if (request.Client.IdentityProviderRestrictions != null && 
+            else if (request.Client.IdentityProviderRestrictions != null &&
                 request.Client.IdentityProviderRestrictions.Any() &&
                 !request.Client.IdentityProviderRestrictions.Contains(currentIdp))
             {
@@ -208,7 +208,7 @@ namespace IdentityServer4.ResponseHandling
             if (request.Client.UserSsoLifetime.HasValue)
             {
                 var authTimeEpoch = request.Subject.GetAuthenticationTimeEpoch();
-                var nowEpoch = Clock.UtcNow.ToUnixTimeSeconds();
+                var nowEpoch = Clock.GetUtcNow().ToUnixTimeSeconds();
 
                 var diff = nowEpoch - authTimeEpoch;
                 if (diff > request.Client.UserSsoLifetime.Value)
@@ -231,7 +231,10 @@ namespace IdentityServer4.ResponseHandling
         /// <exception cref="ArgumentException">Invalid PromptMode</exception>
         protected internal virtual async Task<InteractionResponse> ProcessConsentAsync(ValidatedAuthorizeRequest request, ConsentResponse consent = null)
         {
-            if (request == null) throw new ArgumentNullException(nameof(request));
+            if (request == null)
+            {
+                throw new ArgumentNullException(nameof(request));
+            }
 
             if (request.PromptModes.Any() &&
                 !request.PromptModes.Contains(OidcConstants.PromptModes.None) &&
@@ -284,7 +287,7 @@ namespace IdentityServer4.ResponseHandling
                             AuthorizationError.LoginRequired => OidcConstants.AuthorizeErrors.LoginRequired,
                             _ => OidcConstants.AuthorizeErrors.AccessDenied
                         };
-                        
+
                         response.Error = error;
                         response.ErrorDescription = consent.ErrorDescription;
                     }

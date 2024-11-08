@@ -1,4 +1,4 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
@@ -6,8 +6,8 @@ using System;
 using System.Threading.Tasks;
 using IdentityServer4.Configuration;
 using IdentityServer4.Models;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Caching.Distributed;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4.Services
 {
@@ -18,7 +18,7 @@ namespace IdentityServer4.Services
     public class DistributedDeviceFlowThrottlingService : IDeviceFlowThrottlingService
     {
         private readonly IDistributedCache _cache;
-        private readonly ISystemClock _clock;
+        private readonly IClockProvider _clock;
         private readonly IdentityServerOptions _options;
 
         private const string KeyPrefix = "devicecode_";
@@ -31,7 +31,7 @@ namespace IdentityServer4.Services
         /// <param name="options">The options.</param>
         public DistributedDeviceFlowThrottlingService(
             IDistributedCache cache,
-            ISystemClock clock,
+            IClockProvider clock,
             IdentityServerOptions options)
         {
             _cache = cache;
@@ -48,32 +48,35 @@ namespace IdentityServer4.Services
         /// <exception cref="ArgumentNullException">deviceCode</exception>
         public async Task<bool> ShouldSlowDown(string deviceCode, DeviceCode details)
         {
-            if (deviceCode == null) throw new ArgumentNullException(nameof(deviceCode));
-            
+            if (deviceCode == null)
+            {
+                throw new ArgumentNullException(nameof(deviceCode));
+            }
+
             var key = KeyPrefix + deviceCode;
-            var options = new DistributedCacheEntryOptions {AbsoluteExpiration = _clock.UtcNow.AddSeconds(details.Lifetime)};
+            var options = new DistributedCacheEntryOptions { AbsoluteExpiration = _clock.GetUtcNow().AddSeconds(details.Lifetime) };
 
             var lastSeenAsString = await _cache.GetStringAsync(key);
 
             // record new
             if (lastSeenAsString == null)
             {
-                await _cache.SetStringAsync(key, _clock.UtcNow.ToString("O"), options);
+                await _cache.SetStringAsync(key, _clock.GetUtcNow().ToString("O"), options);
                 return false;
             }
 
             // check interval
             if (DateTime.TryParse(lastSeenAsString, out var lastSeen))
             {
-                if (_clock.UtcNow < lastSeen.AddSeconds(_options.DeviceFlow.Interval))
+                if (_clock.GetUtcNow() < lastSeen.AddSeconds(_options.DeviceFlow.Interval))
                 {
-                    await _cache.SetStringAsync(key, _clock.UtcNow.ToString("O"), options);
+                    await _cache.SetStringAsync(key, _clock.GetUtcNow().ToString("O"), options);
                     return true;
                 }
             }
 
             // store current and continue
-            await _cache.SetStringAsync(key, _clock.UtcNow.ToString("O"), options);
+            await _cache.SetStringAsync(key, _clock.GetUtcNow().ToString("O"), options);
             return false;
         }
     }

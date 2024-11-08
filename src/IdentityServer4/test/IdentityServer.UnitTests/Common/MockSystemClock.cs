@@ -1,18 +1,14 @@
-﻿using Microsoft.AspNetCore.Authentication;
-using System;
+﻿using System;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer.UnitTests.Common
 {
-    class MockSystemClock : ISystemClock
+    internal class MockSystemClock : IClockProvider
     {
         public DateTimeOffset Now { get; set; }
 
-        public DateTimeOffset UtcNow
-        {
-            get
-            {
-                return Now;
-            }
-        }
+        public object Provider => this;
+
+        public DateTimeOffset GetUtcNow() => Now;
     }
 }

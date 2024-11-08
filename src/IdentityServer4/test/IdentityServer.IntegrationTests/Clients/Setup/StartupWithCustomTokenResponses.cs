@@ -37,6 +37,9 @@ namespace IdentityServer.IntegrationTests.Clients.Setup
 
             services.AddTransient<IResourceOwnerPasswordValidator, CustomResponseResourceOwnerValidator>();
             builder.AddExtensionGrantValidator<CustomResponseExtensionGrantValidator>();
+
+            services.AddLegacyClockProvider();
+            //services.AddClockProvider();
         }
 
         public void Configure(IApplicationBuilder app)

@@ -1,15 +1,14 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Claims;
+using System.Text.Json;
 using FluentAssertions;
 using IdentityModel;
 using IdentityServer.UnitTests.Common;
 using IdentityServer4.Configuration;
 using IdentityServer4.Extensions;
 using IdentityServer4.Models;
-using Microsoft.AspNetCore.Authentication;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Security.Claims;
-using System.Text.Json;
 using Xunit;
 
 namespace IdentityServer.UnitTests.Extensions
@@ -22,9 +21,9 @@ namespace IdentityServer.UnitTests.Extensions
         {
             var claims = new List<Claim>
             {
-                new Claim(JwtClaimTypes.Scope, "scope1"),
-                new Claim(JwtClaimTypes.Scope, "scope2"),
-                new Claim(JwtClaimTypes.Scope, "scope3"),
+                new(JwtClaimTypes.Scope, "scope1"),
+                new(JwtClaimTypes.Scope, "scope2"),
+                new(JwtClaimTypes.Scope, "scope3"),
             };
 
             _token = new Token(OidcConstants.TokenTypes.AccessToken)
@@ -41,7 +40,7 @@ namespace IdentityServer.UnitTests.Extensions
         public void Should_create_scopes_as_array_by_default()
         {
             var options = new IdentityServerOptions();
-            var payloadDict = _token.CreateJwtPayloadDictionary(options, new SystemClock(), TestLogger.Create<JwtPayloadCreationTests>());
+            var payloadDict = _token.CreateJwtPayloadDictionary(options, new DefaultClockProvider(), TestLogger.Create<JwtPayloadCreationTests>());
 
             var payload = JsonHelper.ToDictionary(JsonSerializer.Serialize(payloadDict));
             var scopes = payload[JwtClaimTypes.Scope].AsDJsonInnerList().ToArray();
@@ -59,7 +58,7 @@ namespace IdentityServer.UnitTests.Extensions
                 EmitScopesAsSpaceDelimitedStringInJwt = true
             };
 
-            var payloadDict = _token.CreateJwtPayloadDictionary(options, new SystemClock(), TestLogger.Create<JwtPayloadCreationTests>());
+            var payloadDict = _token.CreateJwtPayloadDictionary(options, new DefaultClockProvider(), TestLogger.Create<JwtPayloadCreationTests>());
 
             var payload = JsonHelper.ToDictionary(JsonSerializer.Serialize(payloadDict));
 
@@ -84,10 +83,10 @@ namespace IdentityServer.UnitTests.Extensions
             var token = new Token(OidcConstants.TokenTypes.AccessToken)
             {
                 Issuer = "issuer",
-                Claims = new List<Claim> { new Claim(type, value, valueType) },
+                Claims = new List<Claim> { new(type, value, valueType) },
             };
 
-            var payloadDict = token.CreateJwtPayloadDictionary(new IdentityServerOptions(), new SystemClock(),
+            var payloadDict = token.CreateJwtPayloadDictionary(new IdentityServerOptions(), new DefaultClockProvider(),
                 TestLogger.Create<JwtPayloadCreationTests>());
 
             var payloadJson = JsonSerializer.Serialize(payloadDict);

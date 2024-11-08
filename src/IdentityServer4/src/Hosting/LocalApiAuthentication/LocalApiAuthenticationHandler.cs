@@ -1,16 +1,17 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
+using System;
+using System.Security.Claims;
+using System.Text.Encodings.Web;
+using System.Threading.Tasks;
 using IdentityModel;
 using IdentityServer4.Validation;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using System;
-using System.Security.Claims;
-using System.Text.Encodings.Web;
-using System.Threading.Tasks;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4.Hosting.LocalApiAuthentication
 {
@@ -23,8 +24,12 @@ namespace IdentityServer4.Hosting.LocalApiAuthentication
         private readonly ILogger _logger;
 
         /// <inheritdoc />
-        public LocalApiAuthenticationHandler(IOptionsMonitor<LocalApiAuthenticationOptions> options, ILoggerFactory logger, UrlEncoder encoder, ISystemClock clock, ITokenValidator tokenValidator)
-            : base(options, logger, encoder, clock)
+        public LocalApiAuthenticationHandler(IOptionsMonitor<LocalApiAuthenticationOptions> options, ILoggerFactory logger, UrlEncoder encoder, IClockProvider clock, ITokenValidator tokenValidator)
+#if NET8_0_OR_GREATER
+            : base(options, logger, encoder)
+#else
+            : base(options, logger, encoder, (ISystemClock)clock.Provider)
+#endif
         {
             _tokenValidator = tokenValidator;
             _logger = logger.CreateLogger<LocalApiAuthenticationHandler>();
@@ -59,7 +64,7 @@ namespace IdentityServer4.Hosting.LocalApiAuthentication
 
             if (authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
             {
-                token = authorization.Substring("Bearer ".Length).Trim();
+                token = authorization["Bearer ".Length..].Trim();
             }
 
             if (string.IsNullOrEmpty(token))
@@ -69,7 +74,7 @@ namespace IdentityServer4.Hosting.LocalApiAuthentication
 
             _logger.LogTrace("Token found: {token}", token);
 
-            TokenValidationResult result = await _tokenValidator.ValidateAccessTokenAsync(token, Options.ExpectedScope);
+            var result = await _tokenValidator.ValidateAccessTokenAsync(token, Options.ExpectedScope);
 
             if (result.IsError)
             {
@@ -80,9 +85,9 @@ namespace IdentityServer4.Hosting.LocalApiAuthentication
 
             _logger.LogTrace("Successfully validated the token.");
 
-            ClaimsIdentity claimsIdentity = new ClaimsIdentity(result.Claims, Scheme.Name, JwtClaimTypes.Name, JwtClaimTypes.Role);
-            ClaimsPrincipal claimsPrincipal = new ClaimsPrincipal(claimsIdentity);
-            AuthenticationProperties authenticationProperties = new AuthenticationProperties();
+            var claimsIdentity = new ClaimsIdentity(result.Claims, Scheme.Name, JwtClaimTypes.Name, JwtClaimTypes.Role);
+            var claimsPrincipal = new ClaimsPrincipal(claimsIdentity);
+            var authenticationProperties = new AuthenticationProperties();
 
             if (Options.SaveToken)
             {
@@ -100,7 +105,7 @@ namespace IdentityServer4.Hosting.LocalApiAuthentication
 
             await Events.ClaimsTransformation(claimsTransformationContext);
 
-            AuthenticationTicket authenticationTicket = new AuthenticationTicket(claimsTransformationContext.Principal, authenticationProperties, Scheme.Name);
+            var authenticationTicket = new AuthenticationTicket(claimsTransformationContext.Principal, authenticationProperties, Scheme.Name);
             return AuthenticateResult.Success(authenticationTicket);
         }
     }

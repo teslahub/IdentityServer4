@@ -2,16 +2,16 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
-using IdentityServer4.Configuration;
-using IdentityServer4.Models;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Text.Json;
+using IdentityModel;
+using IdentityServer4.Configuration;
+using IdentityServer4.Models;
+using Microsoft.Extensions.Logging;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4.Extensions
 {
@@ -29,17 +29,18 @@ namespace IdentityServer4.Extensions
         /// <param name="logger"></param>
         /// <returns></returns>
         public static Dictionary<string, object> CreateJwtPayloadDictionary(this Token token,
-            IdentityServerOptions options, ISystemClock clock, ILogger logger)
+            IdentityServerOptions options, IClockProvider clock, ILogger logger)
         {
             try
             {
-                var payload = new Dictionary<string, object>();
-
-                // set issuer
-                payload.Add(JwtClaimTypes.Issuer, token.Issuer);
+                var payload = new Dictionary<string, object>
+                {
+                    // set issuer
+                    { JwtClaimTypes.Issuer, token.Issuer }
+                };
 
                 // set times (nbf, exp, iat)
-                var now = clock.UtcNow.ToUnixTimeSeconds();
+                var now = clock.GetUtcNow().ToUnixTimeSeconds();
                 var exp = now + token.Lifetime;
 
                 payload.Add(JwtClaimTypes.NotBefore, now);
@@ -140,17 +141,11 @@ namespace IdentityServer4.Extensions
                 return int.Parse(claim.Value);
             }
 
-            if (claim.ValueType == ClaimValueTypes.Integer64)
-            {
-                return long.Parse(claim.Value);
-            }
-
-            if (claim.ValueType == IdentityServerConstants.ClaimValueTypes.Json)
-            {
-                return JsonSerializer.Deserialize<JsonElement>(claim.Value);
-            }
-
-            return claim.Value;
+            return claim.ValueType == ClaimValueTypes.Integer64
+                ? long.Parse(claim.Value)
+                : claim.ValueType == IdentityServerConstants.ClaimValueTypes.Json
+                ? JsonSerializer.Deserialize<JsonElement>(claim.Value)
+                : claim.Value;
         }
     }
 }

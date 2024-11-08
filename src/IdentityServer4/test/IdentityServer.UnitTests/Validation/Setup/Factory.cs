@@ -1,4 +1,4 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
@@ -14,8 +14,8 @@ using IdentityServer4.Services.Default;
 using IdentityServer4.Stores;
 using IdentityServer4.Stores.Serialization;
 using IdentityServer4.Validation;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Logging;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer.UnitTests.Validation.Setup
 {
@@ -59,7 +59,7 @@ namespace IdentityServer.UnitTests.Validation.Setup
             {
                 profile = new TestProfileService();
             }
-            
+
             if (deviceCodeValidator == null)
             {
                 deviceCodeValidator = new TestDeviceCodeValidator();
@@ -70,15 +70,9 @@ namespace IdentityServer.UnitTests.Validation.Setup
                 customRequestValidator = new DefaultCustomTokenRequestValidator();
             }
 
-            ExtensionGrantValidator aggregateExtensionGrantValidator;
-            if (extensionGrantValidators == null)
-            {
-                aggregateExtensionGrantValidator = new ExtensionGrantValidator(new[] { new TestGrantValidator() }, TestLogger.Create<ExtensionGrantValidator>());
-            }
-            else
-            {
-                aggregateExtensionGrantValidator = new ExtensionGrantValidator(extensionGrantValidators, TestLogger.Create<ExtensionGrantValidator>());
-            }
+            var aggregateExtensionGrantValidator = extensionGrantValidators == null
+                ? new ExtensionGrantValidator(new[] { new TestGrantValidator() }, TestLogger.Create<ExtensionGrantValidator>())
+                : new ExtensionGrantValidator(extensionGrantValidators, TestLogger.Create<ExtensionGrantValidator>());
 
             if (authorizationCodeStore == null)
             {
@@ -94,7 +88,7 @@ namespace IdentityServer.UnitTests.Validation.Setup
             {
                 resourceValidator = CreateResourceValidator(resourceStore);
             }
-            
+
             if (tokenValidator == null)
             {
                 tokenValidator = CreateTokenValidator(refreshTokenStore: refreshTokenStore, profile: profile);
@@ -119,8 +113,8 @@ namespace IdentityServer.UnitTests.Validation.Setup
                 resourceStore,
                 tokenValidator,
                 refreshTokenService,
-                new TestEventService(), 
-                new StubClock(), 
+                new TestEventService(),
+                new StubClock(),
                 TestLogger.Create<TokenRequestValidator>());
         }
 
@@ -160,7 +154,7 @@ namespace IdentityServer.UnitTests.Validation.Setup
             {
                 options = TestIdentityServerOptions.Create();
             }
-            
+
             if (resourceStore == null)
             {
                 resourceStore = new InMemoryResourcesStore(TestScopes.GetIdentity(), TestScopes.GetApis(), TestScopes.GetScopes());
@@ -245,10 +239,10 @@ namespace IdentityServer.UnitTests.Validation.Setup
         }
 
         public static TokenValidator CreateTokenValidator(
-            IReferenceTokenStore store = null, 
+            IReferenceTokenStore store = null,
             IRefreshTokenStore refreshTokenStore = null,
-            IProfileService profile = null, 
-            IdentityServerOptions options = null, ISystemClock clock = null)
+            IProfileService profile = null,
+            IdentityServerOptions options = null, IClockProvider clock = null)
         {
             if (options == null)
             {
@@ -301,12 +295,12 @@ namespace IdentityServer.UnitTests.Validation.Setup
             IDeviceFlowCodeService service,
             IProfileService profile = null,
             IDeviceFlowThrottlingService throttlingService = null,
-            ISystemClock clock = null)
+            IClockProvider clock = null)
         {
             profile = profile ?? new TestProfileService();
             throttlingService = throttlingService ?? new TestDeviceFlowThrottlingService();
             clock = clock ?? new StubClock();
-            
+
             var validator = new DeviceCodeValidator(service, profile, throttlingService, clock, TestLogger.Create<DeviceCodeValidator>());
 
             return validator;
@@ -316,7 +310,10 @@ namespace IdentityServer.UnitTests.Validation.Setup
         {
             options = options ?? TestIdentityServerOptions.Create();
 
-            if (clients == null) clients = new InMemoryClientStore(TestClients.Get());
+            if (clients == null)
+            {
+                clients = new InMemoryClientStore(TestClients.Get());
+            }
 
             if (parser == null)
             {
@@ -350,7 +347,7 @@ namespace IdentityServer.UnitTests.Validation.Setup
                 new DefaultHandleGenerationService(),
                 TestLogger.Create<DefaultAuthorizationCodeStore>());
         }
-        
+
         public static IRefreshTokenStore CreateRefreshTokenStore()
         {
             return new DefaultRefreshTokenStore(new InMemoryPersistedGrantStore(),
@@ -358,7 +355,7 @@ namespace IdentityServer.UnitTests.Validation.Setup
                 new DefaultHandleGenerationService(),
                 TestLogger.Create<DefaultRefreshTokenStore>());
         }
-        
+
         public static IReferenceTokenStore CreateReferenceTokenStore()
         {
             return new DefaultReferenceTokenStore(new InMemoryPersistedGrantStore(),
@@ -371,7 +368,7 @@ namespace IdentityServer.UnitTests.Validation.Setup
         {
             return new DefaultDeviceFlowCodeService(new InMemoryDeviceFlowStore(), new DefaultHandleGenerationService());
         }
-        
+
         public static IUserConsentStore CreateUserConsentStore()
         {
             return new DefaultUserConsentStore(new InMemoryPersistedGrantStore(),

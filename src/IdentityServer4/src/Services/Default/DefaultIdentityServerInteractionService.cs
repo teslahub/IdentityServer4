@@ -1,23 +1,23 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using IdentityServer4.Extensions;
 using IdentityServer4.Models;
 using IdentityServer4.Stores;
 using Microsoft.AspNetCore.Http;
-using System;
-using System.Threading.Tasks;
-using System.Collections.Generic;
 using Microsoft.Extensions.Logging;
-using System.Linq;
-using Microsoft.AspNetCore.Authentication;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4.Services
 {
     internal class DefaultIdentityServerInteractionService : IIdentityServerInteractionService
     {
-        private readonly ISystemClock _clock;
+        private readonly IClockProvider _clock;
         private readonly IHttpContextAccessor _context;
         private readonly IMessageStore<LogoutMessage> _logoutMessageStore;
         private readonly IMessageStore<ErrorMessage> _errorMessageStore;
@@ -28,7 +28,7 @@ namespace IdentityServer4.Services
         private readonly ReturnUrlParser _returnUrlParser;
 
         public DefaultIdentityServerInteractionService(
-            ISystemClock clock,
+            IClockProvider clock,
             IHttpContextAccessor context,
             IMessageStore<LogoutMessage> logoutMessageStore,
             IMessageStore<ErrorMessage> errorMessageStore,
@@ -86,7 +86,7 @@ namespace IdentityServer4.Services
                         SubjectId = user?.GetSubjectId(),
                         SessionId = sid,
                         ClientIds = clientIds
-                    }, _clock.UtcNow.UtcDateTime);
+                    }, _clock.GetUtcDateTime());
                     var id = await _logoutMessageStore.WriteAsync(msg);
                     return id;
                 }
@@ -98,7 +98,7 @@ namespace IdentityServer4.Services
         public async Task<ErrorMessage> GetErrorContextAsync(string errorId)
         {
             if (errorId != null)
-            { 
+            {
                 var result = await _errorMessageStore.ReadAsync(errorId);
                 var data = result?.Data;
                 if (data != null)
@@ -131,12 +131,12 @@ namespace IdentityServer4.Services
             }
 
             var consentRequest = new ConsentRequest(request, subject);
-            await _consentMessageStore.WriteAsync(consentRequest.Id, new Message<ConsentResponse>(consent, _clock.UtcNow.UtcDateTime));
+            await _consentMessageStore.WriteAsync(consentRequest.Id, new Message<ConsentResponse>(consent, _clock.GetUtcDateTime()));
         }
 
         public Task DenyAuthorizationAsync(AuthorizationRequest request, AuthorizationError error, string errorDescription = null)
         {
-            var response = new ConsentResponse 
+            var response = new ConsentResponse
             {
                 Error = error,
                 ErrorDescription = errorDescription

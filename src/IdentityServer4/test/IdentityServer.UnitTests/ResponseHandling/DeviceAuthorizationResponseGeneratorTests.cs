@@ -22,14 +22,14 @@ namespace IdentityServer.UnitTests.ResponseHandling
 {
     public class DeviceAuthorizationResponseGeneratorTests
     {
-        private readonly List<IdentityResource> identityResources = new List<IdentityResource> { new IdentityResources.OpenId(), new IdentityResources.Profile() };
-        private readonly List<ApiResource> apiResources = new List<ApiResource> { new ApiResource("resource") { Scopes = { "api1" } } };
-        private readonly List<ApiScope> scopes = new List<ApiScope> { new ApiScope("api1") };
+        private readonly List<IdentityResource> identityResources = new() { new IdentityResources.OpenId(), new IdentityResources.Profile() };
+        private readonly List<ApiResource> apiResources = new() { new ApiResource("resource") { Scopes = { "api1" } } };
+        private readonly List<ApiScope> scopes = new() { new ApiScope("api1") };
 
-        private readonly FakeUserCodeGenerator fakeUserCodeGenerator = new FakeUserCodeGenerator();
+        private readonly FakeUserCodeGenerator fakeUserCodeGenerator = new();
         private readonly IDeviceFlowCodeService deviceFlowCodeService = new DefaultDeviceFlowCodeService(new InMemoryDeviceFlowStore(), new StubHandleGenerationService());
-        private readonly IdentityServerOptions options = new IdentityServerOptions();
-        private readonly StubClock clock = new StubClock();
+        private readonly IdentityServerOptions options = new();
+        private readonly StubClock clock = new();
 
         private readonly DeviceAuthorizationResponseGenerator generator;
         private readonly DeviceAuthorizationRequestValidationResult testResult;
@@ -184,16 +184,10 @@ namespace IdentityServer.UnitTests.ResponseHandling
         public const string TestUniqueUserCode = "123";
         public const string TestCollisionUserCode = "321";
         private int tryCount = 0;
-        private int retryLimit = 2;
-
 
         public string UserCodeType => UserCodeTypeValue;
 
-        public int RetryLimit
-        {
-            get => retryLimit;
-            set => retryLimit = value;
-        }
+        public int RetryLimit { get; set; } = 2;
 
         public Task<string> GenerateAsync()
         {

@@ -2,17 +2,17 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityServer4.Extensions;
-using IdentityServer4.Models;
-using IdentityServer4.Stores;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.Extensions.Logging;
+using IdentityServer4.Extensions;
+using IdentityServer4.Models;
+using IdentityServer4.Stores;
 using IdentityServer4.Validation;
+using Microsoft.Extensions.Logging;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4.Services
 {
@@ -29,7 +29,7 @@ namespace IdentityServer4.Services
         /// <summary>
         ///  The clock
         /// </summary>
-        protected readonly ISystemClock Clock;
+        protected readonly IClockProvider Clock;
 
         /// <summary>
         /// The logger
@@ -43,7 +43,7 @@ namespace IdentityServer4.Services
         /// <param name="userConsentStore">The user consent store.</param>
         /// <param name="logger">The logger.</param>
         /// <exception cref="System.ArgumentNullException">store</exception>
-        public DefaultConsentService(ISystemClock clock, IUserConsentStore userConsentStore, ILogger<DefaultConsentService> logger)
+        public DefaultConsentService(IClockProvider clock, IUserConsentStore userConsentStore, ILogger<DefaultConsentService> logger)
         {
             Clock = clock;
             UserConsentStore = userConsentStore;
@@ -66,8 +66,15 @@ namespace IdentityServer4.Services
         /// </exception>
         public virtual async Task<bool> RequiresConsentAsync(ClaimsPrincipal subject, Client client, IEnumerable<ParsedScopeValue> parsedScopes)
         {
-            if (client == null) throw new ArgumentNullException(nameof(client));
-            if (subject == null) throw new ArgumentNullException(nameof(subject));
+            if (client == null)
+            {
+                throw new ArgumentNullException(nameof(client));
+            }
+
+            if (subject == null)
+            {
+                throw new ArgumentNullException(nameof(subject));
+            }
 
             if (!client.RequireConsent)
             {
@@ -86,7 +93,7 @@ namespace IdentityServer4.Services
                 Logger.LogDebug("Client is configured to not allow remembering consent, consent is required");
                 return true;
             }
-            
+
             if (parsedScopes.Any(x => x.ParsedName != x.RawValue))
             {
                 Logger.LogDebug("Scopes contains parameterized values, consent is required");
@@ -111,7 +118,7 @@ namespace IdentityServer4.Services
                 return true;
             }
 
-            if (consent.Expiration.HasExpired(Clock.UtcNow.UtcDateTime))
+            if (consent.Expiration.HasExpired(Clock.GetUtcDateTime()))
             {
                 Logger.LogDebug("Consent found in consent store is expired, consent is required");
                 await UserConsentStore.RemoveUserConsentAsync(consent.SubjectId, consent.ClientId);
@@ -154,8 +161,15 @@ namespace IdentityServer4.Services
         /// </exception>
         public virtual async Task UpdateConsentAsync(ClaimsPrincipal subject, Client client, IEnumerable<ParsedScopeValue> parsedScopes)
         {
-            if (client == null) throw new ArgumentNullException(nameof(client));
-            if (subject == null) throw new ArgumentNullException(nameof(subject));
+            if (client == null)
+            {
+                throw new ArgumentNullException(nameof(client));
+            }
+
+            if (subject == null)
+            {
+                throw new ArgumentNullException(nameof(subject));
+            }
 
             if (client.AllowRememberConsent)
             {
@@ -169,7 +183,7 @@ namespace IdentityServer4.Services
 
                     var consent = new Consent
                     {
-                        CreationTime = Clock.UtcNow.UtcDateTime,
+                        CreationTime = Clock.GetUtcDateTime(),
                         SubjectId = subjectId,
                         ClientId = clientId,
                         Scopes = scopes

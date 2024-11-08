@@ -1,17 +1,17 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityServer4.Models;
-using Microsoft.AspNetCore.Http;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using IdentityServer4.Extensions;
-using System.Security.Claims;
-using IdentityServer4.Services;
-using IdentityModel;
 using System;
-using Microsoft.AspNetCore.Authentication;
+using System.Collections.Generic;
+using System.Security.Claims;
+using System.Threading.Tasks;
+using IdentityModel;
+using IdentityServer4.Extensions;
+using IdentityServer4.Models;
+using IdentityServer4.Services;
+using Microsoft.AspNetCore.Http;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4
 {
@@ -22,7 +22,7 @@ namespace IdentityServer4
     {
         internal readonly IHttpContextAccessor ContextAccessor;
         private readonly ITokenCreationService _tokenCreation;
-        private readonly ISystemClock _clock;
+        private readonly IClockProvider _clock;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="IdentityServerTools" /> class.
@@ -30,7 +30,7 @@ namespace IdentityServer4
         /// <param name="contextAccessor">The context accessor.</param>
         /// <param name="tokenCreation">The token creation service.</param>
         /// <param name="clock">The clock.</param>
-        public IdentityServerTools(IHttpContextAccessor contextAccessor, ITokenCreationService tokenCreation, ISystemClock clock)
+        public IdentityServerTools(IHttpContextAccessor contextAccessor, ITokenCreationService tokenCreation, IClockProvider clock)
         {
             ContextAccessor = contextAccessor;
             _tokenCreation = tokenCreation;
@@ -46,13 +46,16 @@ namespace IdentityServer4
         /// <exception cref="System.ArgumentNullException">claims</exception>
         public virtual async Task<string> IssueJwtAsync(int lifetime, IEnumerable<Claim> claims)
         {
-            if (claims == null) throw new ArgumentNullException(nameof(claims));
+            if (claims == null)
+            {
+                throw new ArgumentNullException(nameof(claims));
+            }
 
             var issuer = ContextAccessor.HttpContext.GetIdentityServerIssuerUri();
 
             var token = new Token
             {
-                CreationTime = _clock.UtcNow.UtcDateTime,
+                CreationTime = _clock.GetUtcDateTime(),
                 Issuer = issuer,
                 Lifetime = lifetime,
 
@@ -72,12 +75,19 @@ namespace IdentityServer4
         /// <exception cref="System.ArgumentNullException">claims</exception>
         public virtual async Task<string> IssueJwtAsync(int lifetime, string issuer, IEnumerable<Claim> claims)
         {
-            if (String.IsNullOrWhiteSpace(issuer)) throw new ArgumentNullException(nameof(issuer));
-            if (claims == null) throw new ArgumentNullException(nameof(claims));
+            if (string.IsNullOrWhiteSpace(issuer))
+            {
+                throw new ArgumentNullException(nameof(issuer));
+            }
+
+            if (claims == null)
+            {
+                throw new ArgumentNullException(nameof(claims));
+            }
 
             var token = new Token
             {
-                CreationTime = _clock.UtcNow.UtcDateTime,
+                CreationTime = _clock.GetUtcDateTime(),
                 Issuer = issuer,
                 Lifetime = lifetime,
 

@@ -1,17 +1,18 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 using IdentityServer4.Configuration;
+using IdentityServer4.Models;
 using IdentityServer4.Services;
+using IdentityServer4.Stores;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Threading.Tasks;
-using IdentityServer4.Models;
-using IdentityServer4.Stores;
-using System.Linq;
-using Microsoft.AspNetCore.Authentication;
+using NetLah.Extensions.ClockProvider;
 
 #pragma warning disable 1591
 
@@ -23,13 +24,20 @@ namespace IdentityServer4.Extensions
         {
             var provider = context.RequestServices.GetRequiredService<IAuthenticationHandlerProvider>();
             var handler = await provider.GetHandlerAsync(context, scheme);
-            return (handler is IAuthenticationSignOutHandler);
+            return handler is IAuthenticationSignOutHandler;
         }
 
         public static void SetIdentityServerOrigin(this HttpContext context, string value)
         {
-            if (context == null) throw new ArgumentNullException(nameof(context));
-            if (value == null) throw new ArgumentNullException(nameof(value));
+            if (context == null)
+            {
+                throw new ArgumentNullException(nameof(context));
+            }
+
+            if (value == null)
+            {
+                throw new ArgumentNullException(nameof(value));
+            }
 
             var split = value.Split(new[] { "://" }, StringSplitOptions.RemoveEmptyEntries);
 
@@ -40,7 +48,10 @@ namespace IdentityServer4.Extensions
 
         public static void SetIdentityServerBasePath(this HttpContext context, string value)
         {
-            if (context == null) throw new ArgumentNullException(nameof(context));
+            if (context == null)
+            {
+                throw new ArgumentNullException(nameof(context));
+            }
 
             context.Items[Constants.EnvironmentKeys.IdentityServerBasePath] = value;
         }
@@ -49,7 +60,7 @@ namespace IdentityServer4.Extensions
         {
             var options = context.RequestServices.GetRequiredService<IdentityServerOptions>();
             var request = context.Request;
-            
+
             if (options.MutualTls.Enabled && options.MutualTls.DomainName.IsPresent())
             {
                 if (!options.MutualTls.DomainName.Contains("."))
@@ -57,18 +68,22 @@ namespace IdentityServer4.Extensions
                     if (request.Host.Value.StartsWith(options.MutualTls.DomainName, StringComparison.OrdinalIgnoreCase))
                     {
                         return request.Scheme + "://" +
-                               request.Host.Value.Substring(options.MutualTls.DomainName.Length + 1);
+                               request.Host.Value[(options.MutualTls.DomainName.Length + 1)..];
                     }
                 }
             }
-            
+
             return request.Scheme + "://" + request.Host.Value;
         }
 
 
         internal static void SetSignOutCalled(this HttpContext context)
         {
-            if (context == null) throw new ArgumentNullException(nameof(context));
+            if (context == null)
+            {
+                throw new ArgumentNullException(nameof(context));
+            }
+
             context.Items[Constants.EnvironmentKeys.SignOutCalled] = "true";
         }
 
@@ -121,7 +136,11 @@ namespace IdentityServer4.Extensions
                 return null;
             }
 
-            if (path.StartsWith("~/")) path = path.Substring(1);
+            if (path.StartsWith("~/"))
+            {
+                path = path[1..];
+            }
+
             path = context.GetIdentityServerBaseUrl().EnsureTrailingSlash() + path.RemoveLeadingSlash();
             return path;
         }
@@ -134,7 +153,10 @@ namespace IdentityServer4.Extensions
         /// <exception cref="System.ArgumentNullException">context</exception>
         public static string GetIdentityServerIssuerUri(this HttpContext context)
         {
-            if (context == null) throw new ArgumentNullException(nameof(context));
+            if (context == null)
+            {
+                throw new ArgumentNullException(nameof(context));
+            }
 
             // if they've explicitly configured a URI then use it,
             // otherwise dynamically calculate it
@@ -143,7 +165,11 @@ namespace IdentityServer4.Extensions
             if (uri.IsMissing())
             {
                 uri = context.GetIdentityServerOrigin() + context.GetIdentityServerBasePath();
-                if (uri.EndsWith("/")) uri = uri.Substring(0, uri.Length - 1);
+                if (uri.EndsWith("/"))
+                {
+                    uri = uri[..^1];
+                }
+
                 if (options.LowerCaseIssuerUri)
                 {
                     uri = uri.ToLowerInvariant();
@@ -197,8 +223,8 @@ namespace IdentityServer4.Extensions
 
             if (endSessionMsg != null)
             {
-                var clock = context.RequestServices.GetRequiredService<ISystemClock>();
-                var msg = new Message<LogoutNotificationContext>(endSessionMsg, clock.UtcNow.UtcDateTime);
+                var clock = context.RequestServices.GetRequiredService<IClockProvider>();
+                var msg = new Message<LogoutNotificationContext>(endSessionMsg, clock.GetUtcDateTime());
 
                 var endSessionMessageStore = context.RequestServices.GetRequiredService<IMessageStore<LogoutNotificationContext>>();
                 var id = await endSessionMessageStore.WriteAsync(msg);

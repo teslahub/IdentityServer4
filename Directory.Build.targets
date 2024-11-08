@@ -59,6 +59,7 @@
 
     <!--the helpers -->
     <PackageReference Update="NetLah.Abstractions" Version="1.*" />
+    <PackageReference Update="NetLah.Extensions.ClockProvider" Version="1.*" />
     <PackageReference Update="NetLah.Extensions.CommandLineUtils" Version="0.*-*" />
     <PackageReference Update="NetLah.Extensions.Configuration" Version="1.*-*" />
     <PackageReference Update="NetLah.Extensions.EventAggregator" Version="1.*-*" />

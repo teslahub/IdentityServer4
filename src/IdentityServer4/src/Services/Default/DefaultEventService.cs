@@ -1,14 +1,15 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
 using System;
 using System.Diagnostics;
-using Microsoft.AspNetCore.Http;
-using IdentityServer4.Configuration;
 using System.Threading.Tasks;
+using IdentityServer4.Configuration;
+using IdentityServer4.Extensions;
 using IdentityServer4.Services;
-using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4.Events
 {
@@ -36,7 +37,7 @@ namespace IdentityServer4.Events
         /// <summary>
         /// The clock
         /// </summary>
-        protected readonly ISystemClock Clock;
+        protected readonly IClockProvider Clock;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="DefaultEventService"/> class.
@@ -45,7 +46,7 @@ namespace IdentityServer4.Events
         /// <param name="context">The context.</param>
         /// <param name="sink">The sink.</param>
         /// <param name="clock">The clock.</param>
-        public DefaultEventService(IdentityServerOptions options, IHttpContextAccessor context, IEventSink sink, ISystemClock clock)
+        public DefaultEventService(IdentityServerOptions options, IHttpContextAccessor context, IEventSink sink, IClockProvider clock)
         {
             Options = options;
             Context = context;
@@ -61,7 +62,10 @@ namespace IdentityServer4.Events
         /// <exception cref="System.ArgumentNullException">evt</exception>
         public async Task RaiseAsync(Event evt)
         {
-            if (evt == null) throw new ArgumentNullException(nameof(evt));
+            if (evt == null)
+            {
+                throw new ArgumentNullException(nameof(evt));
+            }
 
             if (CanRaiseEvent(evt))
             {
@@ -113,26 +117,14 @@ namespace IdentityServer4.Events
         protected virtual async Task PrepareEventAsync(Event evt)
         {
             evt.ActivityId = Context.HttpContext.TraceIdentifier;
-            evt.TimeStamp = Clock.UtcNow.UtcDateTime;
+            evt.TimeStamp = Clock.GetUtcDateTime();
             evt.ProcessId = Process.GetCurrentProcess().Id;
 
-            if (Context.HttpContext.Connection.LocalIpAddress != null)
-            {
-                evt.LocalIpAddress = Context.HttpContext.Connection.LocalIpAddress.ToString() + ":" + Context.HttpContext.Connection.LocalPort;
-            }
-            else
-            {
-                evt.LocalIpAddress = "unknown";
-            }
+            evt.LocalIpAddress = Context.HttpContext.Connection.LocalIpAddress != null
+                ? Context.HttpContext.Connection.LocalIpAddress.ToString() + ":" + Context.HttpContext.Connection.LocalPort
+                : "unknown";
 
-            if (Context.HttpContext.Connection.RemoteIpAddress != null)
-            {
-                evt.RemoteIpAddress = Context.HttpContext.Connection.RemoteIpAddress.ToString();
-            }
-            else
-            {
-                evt.RemoteIpAddress = "unknown";
-            }
+            evt.RemoteIpAddress = Context.HttpContext.Connection.RemoteIpAddress != null ? Context.HttpContext.Connection.RemoteIpAddress.ToString() : "unknown";
 
             await evt.PrepareAsync();
         }

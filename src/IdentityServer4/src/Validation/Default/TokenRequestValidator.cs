@@ -2,22 +2,22 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
-using IdentityServer4.Configuration;
-using IdentityServer4.Events;
-using IdentityServer4.Extensions;
-using IdentityServer4.Models;
-using IdentityServer4.Services;
-using IdentityServer4.Stores;
-using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using IdentityModel;
+using IdentityServer4.Configuration;
+using IdentityServer4.Events;
+using IdentityServer4.Extensions;
 using IdentityServer4.Logging.Models;
-using Microsoft.AspNetCore.Authentication;
+using IdentityServer4.Models;
+using IdentityServer4.Services;
+using IdentityServer4.Stores;
+using Microsoft.Extensions.Logging;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4.Validation
 {
@@ -35,7 +35,7 @@ namespace IdentityServer4.Validation
         private readonly IResourceOwnerPasswordValidator _resourceOwnerValidator;
         private readonly IProfileService _profile;
         private readonly IDeviceCodeValidator _deviceCodeValidator;
-        private readonly ISystemClock _clock;
+        private readonly IClockProvider _clock;
         private readonly ILogger _logger;
 
         private ValidatedTokenRequest _validatedRequest;
@@ -57,19 +57,19 @@ namespace IdentityServer4.Validation
         /// <param name="events">The events.</param>
         /// <param name="clock">The clock.</param>
         /// <param name="logger">The logger.</param>
-        public TokenRequestValidator(IdentityServerOptions options, 
-            IAuthorizationCodeStore authorizationCodeStore, 
-            IResourceOwnerPasswordValidator resourceOwnerValidator, 
-            IProfileService profile, 
-            IDeviceCodeValidator deviceCodeValidator, 
-            ExtensionGrantValidator extensionGrantValidator, 
+        public TokenRequestValidator(IdentityServerOptions options,
+            IAuthorizationCodeStore authorizationCodeStore,
+            IResourceOwnerPasswordValidator resourceOwnerValidator,
+            IProfileService profile,
+            IDeviceCodeValidator deviceCodeValidator,
+            ExtensionGrantValidator extensionGrantValidator,
             ICustomTokenRequestValidator customRequestValidator,
             IResourceValidator resourceValidator,
             IResourceStore resourceStore,
-            ITokenValidator tokenValidator, 
+            ITokenValidator tokenValidator,
             IRefreshTokenService refreshTokenService,
-            IEventService events, 
-            ISystemClock clock, 
+            IEventService events,
+            IClockProvider clock,
             ILogger<TokenRequestValidator> logger)
         {
             _logger = logger;
@@ -109,7 +109,10 @@ namespace IdentityServer4.Validation
                 Options = _options
             };
 
-            if (clientValidationResult == null) throw new ArgumentNullException(nameof(clientValidationResult));
+            if (clientValidationResult == null)
+            {
+                throw new ArgumentNullException(nameof(clientValidationResult));
+            }
 
             _validatedRequest.SetClient(clientValidationResult.Client, clientValidationResult.Secret, clientValidationResult.Confirmation);
 
@@ -235,7 +238,7 @@ namespace IdentityServer4.Validation
                 LogError("Invalid authorization code", new { code });
                 return Invalid(OidcConstants.TokenErrors.InvalidGrant);
             }
-            
+
             /////////////////////////////////////////////
             // validate client binding
             /////////////////////////////////////////////
@@ -249,7 +252,7 @@ namespace IdentityServer4.Validation
             // todo: set to consumed in the future?
             await _authorizationCodeStore.RemoveAuthorizationCodeAsync(code);
 
-            if (authZcode.CreationTime.HasExceeded(authZcode.Lifetime, _clock.UtcNow.UtcDateTime))
+            if (authZcode.CreationTime.HasExceeded(authZcode.Lifetime, _clock.GetUtcDateTime()))
             {
                 LogError("Authorization code expired", new { code });
                 return Invalid(OidcConstants.TokenErrors.InvalidGrant);
@@ -266,7 +269,7 @@ namespace IdentityServer4.Validation
             /////////////////////////////////////////////
             // validate code expiration
             /////////////////////////////////////////////
-            if (authZcode.CreationTime.HasExceeded(_validatedRequest.Client.AuthorizationCodeLifetime, _clock.UtcNow.UtcDateTime))
+            if (authZcode.CreationTime.HasExceeded(_validatedRequest.Client.AuthorizationCodeLifetime, _clock.GetUtcDateTime()))
             {
                 LogError("Authorization code is expired");
                 return Invalid(OidcConstants.TokenErrors.InvalidGrant);
@@ -396,7 +399,7 @@ namespace IdentityServer4.Validation
             /////////////////////////////////////////////
             // check if client is allowed to request scopes
             /////////////////////////////////////////////
-            if (!(await ValidateRequestedScopesAsync(parameters)))
+            if (!await ValidateRequestedScopesAsync(parameters))
             {
                 return Invalid(OidcConstants.TokenErrors.InvalidScope);
             }
@@ -527,7 +530,7 @@ namespace IdentityServer4.Validation
 
             _logger.LogDebug("Validation of refresh token request success");
             // todo: more logging - similar to TokenValidator before
-            
+
             return Valid();
         }
 
@@ -566,7 +569,10 @@ namespace IdentityServer4.Validation
             var deviceCodeContext = new DeviceCodeValidationContext { DeviceCode = deviceCode, Request = _validatedRequest };
             await _deviceCodeValidator.ValidateAsync(deviceCodeContext);
 
-            if (deviceCodeContext.Result.IsError) return deviceCodeContext.Result;
+            if (deviceCodeContext.Result.IsError)
+            {
+                return deviceCodeContext.Result;
+            }
 
             _logger.LogDebug("Validation of authorization code token request success");
 
@@ -711,7 +717,8 @@ namespace IdentityServer4.Validation
                 return false;
             }
 
-            var resourceValidationResult = await _resourceValidator.ValidateRequestedResourcesAsync(new ResourceValidationRequest { 
+            var resourceValidationResult = await _resourceValidator.ValidateRequestedResourcesAsync(new ResourceValidationRequest
+            {
                 Client = _validatedRequest.Client,
                 Scopes = requestedScopes
             });
@@ -732,7 +739,7 @@ namespace IdentityServer4.Validation
 
             _validatedRequest.RequestedScopes = requestedScopes;
             _validatedRequest.ValidatedResources = resourceValidationResult;
-            
+
             return true;
         }
 

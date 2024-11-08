@@ -1,4 +1,4 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
@@ -9,6 +9,7 @@ using FluentAssertions;
 using IdentityServer.UnitTests.Common;
 using IdentityServer4;
 using IdentityServer4.Configuration;
+using IdentityServer4.Extensions;
 using IdentityServer4.Models;
 using IdentityServer4.Validation;
 using Xunit;
@@ -18,10 +19,10 @@ namespace IdentityServer.UnitTests.ResponseHandling.AuthorizeInteractionResponse
 {
     public class AuthorizeInteractionResponseGeneratorTests
     {
-        private IdentityServerOptions _options = new IdentityServerOptions();
-        private IdentityServer4.ResponseHandling.AuthorizeInteractionResponseGenerator _subject;
-        private MockConsentService _mockConsentService = new MockConsentService();
-        private StubClock _clock = new StubClock();
+        private readonly IdentityServerOptions _options = new();
+        private readonly IdentityServer4.ResponseHandling.AuthorizeInteractionResponseGenerator _subject;
+        private readonly MockConsentService _mockConsentService = new();
+        private readonly StubClock _clock = new();
 
         public AuthorizeInteractionResponseGeneratorTests()
         {
@@ -123,7 +124,7 @@ namespace IdentityServer.UnitTests.ResponseHandling.AuthorizeInteractionResponse
                 Subject = new IdentityServerUser("123")
                 {
                     IdentityProvider = "local",
-                    AuthenticationTime = _clock.UtcNow.UtcDateTime.Subtract(TimeSpan.FromSeconds(3700))
+                    AuthenticationTime = _clock.GetUtcDateTime().Subtract(TimeSpan.FromSeconds(3700))
                 }.CreatePrincipal(),
                 PromptModes = new[] { PromptModes.None }
             };

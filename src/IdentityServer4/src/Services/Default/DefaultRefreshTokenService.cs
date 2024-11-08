@@ -1,17 +1,16 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityServer4.Extensions;
-using IdentityServer4.Models;
-using IdentityServer4.Stores;
-using Microsoft.Extensions.Logging;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using IdentityModel;
-using IdentityServer4.Logging.Models;
+using IdentityServer4.Extensions;
+using IdentityServer4.Models;
+using IdentityServer4.Stores;
 using IdentityServer4.Validation;
-using Microsoft.AspNetCore.Authentication;
+using Microsoft.Extensions.Logging;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4.Services
 {
@@ -38,7 +37,7 @@ namespace IdentityServer4.Services
         /// <summary>
         /// The clock
         /// </summary>
-        protected ISystemClock Clock { get; }
+        protected IClockProvider Clock { get; }
 
         /// <summary>
         /// Initializes a new instance of the <see cref="DefaultRefreshTokenService" /> class.
@@ -48,7 +47,7 @@ namespace IdentityServer4.Services
         /// <param name="clock">The clock</param>
         /// <param name="logger">The logger</param>
         public DefaultRefreshTokenService(IRefreshTokenStore refreshTokenStore, IProfileService profile,
-            ISystemClock clock,
+            IClockProvider clock,
             ILogger<DefaultRefreshTokenService> logger)
         {
             RefreshTokenStore = refreshTokenStore;
@@ -68,7 +67,8 @@ namespace IdentityServer4.Services
         {
             var invalidGrant = new TokenValidationResult
             {
-                IsError = true, Error = OidcConstants.TokenErrors.InvalidGrant
+                IsError = true,
+                Error = OidcConstants.TokenErrors.InvalidGrant
             };
 
             Logger.LogTrace("Start refresh token validation");
@@ -86,12 +86,12 @@ namespace IdentityServer4.Services
             /////////////////////////////////////////////
             // check if refresh token has expired
             /////////////////////////////////////////////
-            if (refreshToken.CreationTime.HasExceeded(refreshToken.Lifetime, Clock.UtcNow.DateTime))
+            if (refreshToken.CreationTime.HasExceeded(refreshToken.Lifetime, Clock.GetUtcNow().DateTime))
             {
                 Logger.LogWarning("Refresh token has expired.");
                 return invalidGrant;
             }
-            
+
             /////////////////////////////////////////////
             // check if client belongs to requested refresh token
             /////////////////////////////////////////////
@@ -109,7 +109,7 @@ namespace IdentityServer4.Services
                 Logger.LogError("{clientId} does not have access to offline_access scope anymore", client.ClientId);
                 return invalidGrant;
             }
-            
+
             /////////////////////////////////////////////
             // check if refresh token has been consumed
             /////////////////////////////////////////////
@@ -121,7 +121,7 @@ namespace IdentityServer4.Services
                     return invalidGrant;
                 }
             }
-            
+
             /////////////////////////////////////////////
             // make sure user is enabled
             /////////////////////////////////////////////
@@ -137,11 +137,11 @@ namespace IdentityServer4.Services
                 Logger.LogError("{subjectId} has been disabled", refreshToken.Subject.GetSubjectId());
                 return invalidGrant;
             }
-            
+
             return new TokenValidationResult
             {
-                IsError = false, 
-                RefreshToken = refreshToken, 
+                IsError = false,
+                RefreshToken = refreshToken,
                 Client = client
             };
         }
@@ -198,7 +198,9 @@ namespace IdentityServer4.Services
 
             var refreshToken = new RefreshToken
             {
-                CreationTime = Clock.UtcNow.UtcDateTime, Lifetime = lifetime, AccessToken = accessToken
+                CreationTime = Clock.GetUtcDateTime(),
+                Lifetime = lifetime,
+                AccessToken = accessToken
             };
 
             var handle = await RefreshTokenStore.StoreRefreshTokenAsync(refreshToken);
@@ -219,8 +221,8 @@ namespace IdentityServer4.Services
         {
             Logger.LogDebug("Updating refresh token");
 
-            bool needsCreate = false;
-            bool needsUpdate = false;
+            var needsCreate = false;
+            var needsUpdate = false;
 
             if (client.RefreshTokenUsage == TokenUsage.OneTimeOnly)
             {
@@ -229,7 +231,7 @@ namespace IdentityServer4.Services
                 // flag as consumed
                 if (refreshToken.ConsumedTime == null)
                 {
-                    refreshToken.ConsumedTime = Clock.UtcNow.UtcDateTime;
+                    refreshToken.ConsumedTime = Clock.GetUtcDateTime();
                     await RefreshTokenStore.UpdateRefreshTokenAsync(handle, refreshToken);
                 }
 
@@ -243,7 +245,7 @@ namespace IdentityServer4.Services
 
                 // if absolute exp > 0, make sure we don't exceed absolute exp
                 // if absolute exp = 0, allow indefinite slide
-                var currentLifetime = refreshToken.CreationTime.GetLifetimeInSeconds(Clock.UtcNow.UtcDateTime);
+                var currentLifetime = refreshToken.CreationTime.GetLifetimeInSeconds(Clock.GetUtcDateTime());
                 Logger.LogDebug("Current lifetime: {currentLifetime}", currentLifetime.ToString());
 
                 var newLifetime = currentLifetime + client.SlidingRefreshTokenLifetime;

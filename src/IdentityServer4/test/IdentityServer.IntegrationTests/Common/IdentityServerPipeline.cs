@@ -78,7 +78,7 @@ namespace IdentityServer.IntegrationTests.Common
         {
             var builder = new WebHostBuilder();
             builder.ConfigureServices(ConfigureServices);
-            builder.Configure(app=>
+            builder.Configure(app =>
             {
                 if (basePath != null)
                 {
@@ -100,7 +100,7 @@ namespace IdentityServer.IntegrationTests.Common
 
             Server = new TestServer(builder);
             Handler = Server.CreateHandler();
-            
+
             BrowserClient = new BrowserClient(new BrowserHandler(Handler));
             BackChannelClient = new HttpClient(Handler);
         }
@@ -120,7 +120,11 @@ namespace IdentityServer.IntegrationTests.Common
             services.AddTransient<MockExternalAuthenticationHandler>(svcs =>
             {
                 var handler = new MockExternalAuthenticationHandler(svcs.GetRequiredService<IHttpContextAccessor>());
-                if (OnFederatedSignout != null) handler.OnFederatedSignout = OnFederatedSignout;
+                if (OnFederatedSignout != null)
+                {
+                    handler.OnFederatedSignout = OnFederatedSignout;
+                }
+
                 return handler;
             });
 
@@ -148,6 +152,9 @@ namespace IdentityServer.IntegrationTests.Common
 
             services.AddHttpClient(IdentityServerConstants.HttpClients.JwtRequestUriHttpClient)
                 .AddHttpMessageHandler(() => JwtRequestMessageHandler);
+
+            services.AddLegacyClockProvider();
+            //services.AddClockProvider();
 
             OnPostConfigureServices(services);
         }
@@ -396,7 +403,7 @@ namespace IdentityServer.IntegrationTests.Common
         }
     }
 
-    public class MockExternalAuthenticationHandler : 
+    public class MockExternalAuthenticationHandler :
         IAuthenticationHandler,
         IAuthenticationSignInHandler,
         IAuthenticationRequestHandler
@@ -404,7 +411,7 @@ namespace IdentityServer.IntegrationTests.Common
         private readonly IHttpContextAccessor _httpContextAccessor;
         private HttpContext HttpContext => _httpContextAccessor.HttpContext;
 
-        public Func<HttpContext, Task<bool>> OnFederatedSignout = 
+        public Func<HttpContext, Task<bool>> OnFederatedSignout =
             async context =>
             {
                 await context.SignOutAsync();
@@ -418,12 +425,7 @@ namespace IdentityServer.IntegrationTests.Common
 
         public async Task<bool> HandleRequestAsync()
         {
-            if (HttpContext.Request.Path == IdentityServerPipeline.FederatedSignOutPath)
-            {
-                return await OnFederatedSignout(HttpContext);
-            }
-
-            return false;
+            return HttpContext.Request.Path == IdentityServerPipeline.FederatedSignOutPath && await OnFederatedSignout(HttpContext);
         }
 
         public Task<AuthenticateResult> AuthenticateAsync()

@@ -1,16 +1,15 @@
-using IdentityModel;
-using IdentityServer.UnitTests.Common;
-using IdentityServer4.Configuration;
-using IdentityServer4.Models;
-using IdentityServer4.Services;
-using Microsoft.AspNetCore.Authentication;
-using Moq;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Threading.Tasks;
+using IdentityModel;
+using IdentityServer.UnitTests.Common;
+using IdentityServer4.Configuration;
+using IdentityServer4.Models;
+using IdentityServer4.Services;
+using Moq;
 using Xunit;
 
 namespace IdentityServer.UnitTests.Services.Default
@@ -36,13 +35,13 @@ namespace IdentityServer.UnitTests.Services.Default
 
             var claimJson = JsonSerializer.Serialize(new[] { "aaa", "bbb" });
 
-            var token = GenerateToken(new List<Claim> { new Claim("test_claim_json_array", claimJson, IdentityServer4.IdentityServerConstants.ClaimValueTypes.Json) });
+            var token = GenerateToken(new List<Claim> { new("test_claim_json_array", claimJson, IdentityServer4.IdentityServerConstants.ClaimValueTypes.Json) });
 
             var mock = new Mock<IKeyMaterialService>();
             var signingCredentials = TestCert.LoadSigningCredentials();
             mock.Setup(k => k.GetSigningCredentialsAsync(It.IsAny<IEnumerable<string>>())).ReturnsAsync(signingCredentials).Verifiable();
 
-            var service = new DefaultTokenCreationService(new SystemClock(),
+            var service = new DefaultTokenCreationService(new DefaultClockProvider(),
                 mock.Object,
                 options,
                 TestLogger.Create<DefaultTokenCreationService>());
@@ -64,13 +63,13 @@ namespace IdentityServer.UnitTests.Services.Default
 
             var claimJson = JsonSerializer.Serialize(new { block = new[] { "aaa", "111" }, street = "bbb" });
 
-            var token = GenerateToken(new List<Claim> { new Claim("test_claim_json_complex", claimJson, IdentityServer4.IdentityServerConstants.ClaimValueTypes.Json) });
+            var token = GenerateToken(new List<Claim> { new("test_claim_json_complex", claimJson, IdentityServer4.IdentityServerConstants.ClaimValueTypes.Json) });
 
             var mock = new Mock<IKeyMaterialService>();
             var signingCredentials = TestCert.LoadSigningCredentials();
             mock.Setup(k => k.GetSigningCredentialsAsync(It.IsAny<IEnumerable<string>>())).ReturnsAsync(signingCredentials).Verifiable();
 
-            var service = new DefaultTokenCreationService(new SystemClock(),
+            var service = new DefaultTokenCreationService(new DefaultClockProvider(),
                 mock.Object,
                 options,
                 TestLogger.Create<DefaultTokenCreationService>());

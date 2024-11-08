@@ -1,4 +1,4 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
@@ -9,8 +9,8 @@ using IdentityServer4.Extensions;
 using IdentityServer4.Models;
 using IdentityServer4.Services;
 using IdentityServer4.Validation;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Logging;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4.ResponseHandling
 {
@@ -38,7 +38,7 @@ namespace IdentityServer4.ResponseHandling
         /// <summary>
         /// The clock
         /// </summary>
-        protected readonly ISystemClock Clock;
+        protected readonly IClockProvider Clock;
 
         /// <summary>
         /// The logger
@@ -53,7 +53,7 @@ namespace IdentityServer4.ResponseHandling
         /// <param name="deviceFlowCodeService">The device flow code service.</param>
         /// <param name="clock">The clock.</param>
         /// <param name="logger">The logger.</param>
-        public DeviceAuthorizationResponseGenerator(IdentityServerOptions options, IUserCodeService userCodeService, IDeviceFlowCodeService deviceFlowCodeService, ISystemClock clock, ILogger<DeviceAuthorizationResponseGenerator> logger)
+        public DeviceAuthorizationResponseGenerator(IdentityServerOptions options, IUserCodeService userCodeService, IDeviceFlowCodeService deviceFlowCodeService, IClockProvider clock, ILogger<DeviceAuthorizationResponseGenerator> logger)
         {
             Options = options;
             UserCodeService = userCodeService;
@@ -72,25 +72,36 @@ namespace IdentityServer4.ResponseHandling
         /// <exception cref="ArgumentException">Value cannot be null or whitespace. - baseUrl</exception>
         public virtual async Task<DeviceAuthorizationResponse> ProcessAsync(DeviceAuthorizationRequestValidationResult validationResult, string baseUrl)
         {
-            if (validationResult == null) throw new ArgumentNullException(nameof(validationResult));
-            if (validationResult.ValidatedRequest.Client == null) throw new ArgumentNullException(nameof(validationResult.ValidatedRequest.Client));
-            if (string.IsNullOrWhiteSpace(baseUrl)) throw new ArgumentException("Value cannot be null or whitespace.", nameof(baseUrl));
+            if (validationResult == null)
+            {
+                throw new ArgumentNullException(nameof(validationResult));
+            }
+
+            if (validationResult.ValidatedRequest.Client == null)
+            {
+                throw new ArgumentNullException(nameof(validationResult.ValidatedRequest.Client));
+            }
+
+            if (string.IsNullOrWhiteSpace(baseUrl))
+            {
+                throw new ArgumentException("Value cannot be null or whitespace.", nameof(baseUrl));
+            }
 
             Logger.LogTrace("Creating response for device authorization request");
 
             var response = new DeviceAuthorizationResponse();
-            
+
             // generate user_code
             var userCodeGenerator = await UserCodeService.GetGenerator(
                 validationResult.ValidatedRequest.Client.UserCodeType ??
                 Options.DeviceFlow.DefaultUserCodeType);
-            
+
             var retryCount = 0;
 
             while (retryCount < userCodeGenerator.RetryLimit)
             {
                 var userCode = await userCodeGenerator.GenerateAsync();
-                
+
                 var deviceCode = await DeviceFlowCodeService.FindByUserCodeAsync(userCode);
                 if (deviceCode == null)
                 {
@@ -113,7 +124,7 @@ namespace IdentityServer4.ResponseHandling
                 // if url is relative, parse absolute URL
                 response.VerificationUri = baseUrl.RemoveTrailingSlash() + Options.UserInteraction.DeviceVerificationUrl;
             }
-            
+
             if (!string.IsNullOrWhiteSpace(Options.UserInteraction.DeviceVerificationUserCodeParameter))
             {
                 response.VerificationUriComplete =
@@ -133,7 +144,7 @@ namespace IdentityServer4.ResponseHandling
                 ClientId = validationResult.ValidatedRequest.Client.ClientId,
                 IsOpenId = validationResult.ValidatedRequest.IsOpenIdRequest,
                 Lifetime = response.DeviceCodeLifetime,
-                CreationTime = Clock.UtcNow.UtcDateTime,
+                CreationTime = Clock.GetUtcDateTime(),
                 RequestedScopes = validationResult.ValidatedRequest.ValidatedResources.RawScopeValues
             });
 

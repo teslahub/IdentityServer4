@@ -23,6 +23,9 @@ namespace IdentityServer.IntegrationTests.Endpoints.Introspection.Setup
             builder.AddInMemoryApiScopes(Scopes.GetScopes());
             builder.AddTestUsers(Users.Get());
             builder.AddDeveloperSigningCredential(persistKey: false);
+
+            services.AddLegacyClockProvider();
+            //services.AddClockProvider();
         }
 
         public void Configure(IApplicationBuilder app, ILoggerFactory loggerFactory)

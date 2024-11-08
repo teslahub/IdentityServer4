@@ -45,5 +45,7 @@
     <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" />
 
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" />
+
+    <PackageReference Include="NetLah.Extensions.ClockProvider" />
   </ItemGroup>
 </Project>

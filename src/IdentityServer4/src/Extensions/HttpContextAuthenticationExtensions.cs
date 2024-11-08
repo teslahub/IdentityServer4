@@ -1,13 +1,13 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
+using System;
+using System.Threading.Tasks;
 using IdentityServer4;
 using IdentityServer4.Configuration;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Threading.Tasks;
 
 namespace Microsoft.AspNetCore.Http
 {
@@ -39,10 +39,10 @@ namespace Microsoft.AspNetCore.Http
             await context.SignInAsync(await context.GetCookieAuthenticationSchemeAsync(), user.CreatePrincipal(), properties);
         }
 
-        internal static ISystemClock GetClock(this HttpContext context)
-        {
-            return context.RequestServices.GetRequiredService<ISystemClock>();
-        }
+        //internal static IClockProvider GetClock(this HttpContext context)
+        //{
+        //    return context.RequestServices.GetRequiredService<IClockProvider>();
+        //}
 
         internal static async Task<string> GetCookieAuthenticationSchemeAsync(this HttpContext context)
         {
@@ -54,12 +54,9 @@ namespace Microsoft.AspNetCore.Http
 
             var schemes = context.RequestServices.GetRequiredService<IAuthenticationSchemeProvider>();
             var scheme = await schemes.GetDefaultAuthenticateSchemeAsync();
-            if (scheme == null)
-            {
-                throw new InvalidOperationException("No DefaultAuthenticateScheme found or no CookieAuthenticationScheme configured on IdentityServerOptions.");
-            }
-
-            return scheme.Name;
+            return scheme == null
+                ? throw new InvalidOperationException("No DefaultAuthenticateScheme found or no CookieAuthenticationScheme configured on IdentityServerOptions.")
+                : scheme.Name;
         }
     }
 }

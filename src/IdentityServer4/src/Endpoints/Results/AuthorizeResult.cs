@@ -1,21 +1,21 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
+using System;
+using System.Text.Encodings.Web;
 using System.Threading.Tasks;
-using IdentityServer4.Models;
+using IdentityModel;
+using IdentityServer4.Configuration;
 using IdentityServer4.Extensions;
 using IdentityServer4.Hosting;
-using IdentityModel;
+using IdentityServer4.Models;
+using IdentityServer4.ResponseHandling;
+using IdentityServer4.Services;
+using IdentityServer4.Stores;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using IdentityServer4.Services;
-using IdentityServer4.Configuration;
-using IdentityServer4.Stores;
-using IdentityServer4.ResponseHandling;
-using Microsoft.AspNetCore.Authentication;
-using System.Text.Encodings.Web;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4.Endpoints.Results
 {
@@ -33,7 +33,7 @@ namespace IdentityServer4.Endpoints.Results
             IdentityServerOptions options,
             IUserSession userSession,
             IMessageStore<ErrorMessage> errorMessageStore,
-            ISystemClock clock)
+            IClockProvider clock)
             : this(response)
         {
             _options = options;
@@ -45,14 +45,14 @@ namespace IdentityServer4.Endpoints.Results
         private IdentityServerOptions _options;
         private IUserSession _userSession;
         private IMessageStore<ErrorMessage> _errorMessageStore;
-        private ISystemClock _clock;
+        private IClockProvider _clock;
 
         private void Init(HttpContext context)
         {
             _options = _options ?? context.RequestServices.GetRequiredService<IdentityServerOptions>();
             _userSession = _userSession ?? context.RequestServices.GetRequiredService<IUserSession>();
             _errorMessageStore = _errorMessageStore ?? context.RequestServices.GetRequiredService<IMessageStore<ErrorMessage>>();
-            _clock = _clock ?? context.RequestServices.GetRequiredService<ISystemClock>();
+            _clock = _clock ?? context.RequestServices.GetRequiredService<IClockProvider>();
         }
 
         public async Task ExecuteAsync(HttpContext context)
@@ -141,14 +141,9 @@ namespace IdentityServer4.Endpoints.Results
             var uri = Response.RedirectUri;
             var query = Response.ToNameValueCollection().ToQueryString();
 
-            if (Response.Request.ResponseMode == OidcConstants.ResponseModes.Query)
-            {
-                uri = uri.AddQueryString(query);
-            }
-            else
-            {
-                uri = uri.AddHashFragment(query);
-            }
+            uri = Response.Request.ResponseMode == OidcConstants.ResponseModes.Query
+                ? uri.AddQueryString(query)
+                : uri.AddHashFragment(query);
 
             if (Response.IsError && !uri.Contains("#"))
             {
@@ -192,7 +187,7 @@ namespace IdentityServer4.Endpoints.Results
                 errorModel.ResponseMode = Response.Request.ResponseMode;
             }
 
-            var message = new Message<ErrorMessage>(errorModel, _clock.UtcNow.UtcDateTime);
+            var message = new Message<ErrorMessage>(errorModel, _clock.GetUtcDateTime());
             var id = await _errorMessageStore.WriteAsync(message);
 
             var errorUrl = _options.UserInteraction.ErrorUrl;

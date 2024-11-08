@@ -1,4 +1,4 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
@@ -11,6 +11,7 @@ using IdentityModel;
 using IdentityServer.UnitTests.Common;
 using IdentityServer4;
 using IdentityServer4.Configuration;
+using IdentityServer4.Extensions;
 using IdentityServer4.Models;
 using IdentityServer4.Validation;
 using Xunit;
@@ -19,10 +20,10 @@ namespace IdentityServer.UnitTests.ResponseHandling.AuthorizeInteractionResponse
 {
     public class AuthorizeInteractionResponseGeneratorTests_Login
     {
-        private IdentityServerOptions _options = new IdentityServerOptions();
-        private IdentityServer4.ResponseHandling.AuthorizeInteractionResponseGenerator _subject;
-        private MockConsentService _mockConsentService = new MockConsentService();
-        private StubClock _clock = new StubClock();
+        private readonly IdentityServerOptions _options = new();
+        private readonly IdentityServer4.ResponseHandling.AuthorizeInteractionResponseGenerator _subject;
+        private readonly MockConsentService _mockConsentService = new();
+        private readonly StubClock _clock = new();
 
         public AuthorizeInteractionResponseGeneratorTests_Login()
         {
@@ -72,12 +73,13 @@ namespace IdentityServer.UnitTests.ResponseHandling.AuthorizeInteractionResponse
             var request = new ValidatedAuthorizeRequest
             {
                 ClientId = "foo",
-                Subject = new IdentityServerUser("123") {
+                Subject = new IdentityServerUser("123")
+                {
                     IdentityProvider = IdentityServerConstants.LocalIdentityProvider
                 }.CreatePrincipal(),
-                Client = new Client 
+                Client = new Client
                 {
-                    IdentityProviderRestrictions = new List<string> 
+                    IdentityProviderRestrictions = new List<string>
                     {
                         IdentityServerConstants.LocalIdentityProvider
                     }
@@ -102,7 +104,7 @@ namespace IdentityServer.UnitTests.ResponseHandling.AuthorizeInteractionResponse
                 Client = new Client
                 {
                     EnableLocalLogin = false,
-                    IdentityProviderRestrictions = new List<string> 
+                    IdentityProviderRestrictions = new List<string>
                     {
                         "some_idp"
                     }
@@ -121,7 +123,7 @@ namespace IdentityServer.UnitTests.ResponseHandling.AuthorizeInteractionResponse
             {
                 ClientId = "foo",
                 Client = new Client(),
-                 AuthenticationContextReferenceClasses = new List<string>{
+                AuthenticationContextReferenceClasses = new List<string>{
                     "idp:" + IdentityServerConstants.LocalIdentityProvider
                 },
                 Subject = new IdentityServerUser("123")
@@ -162,13 +164,14 @@ namespace IdentityServer.UnitTests.ResponseHandling.AuthorizeInteractionResponse
             var request = new ValidatedAuthorizeRequest
             {
                 ClientId = "foo",
-                Client = new Client() {
+                Client = new Client()
+                {
                     UserSsoLifetime = 3600 // 1h
                 },
                 Subject = new IdentityServerUser("123")
                 {
                     IdentityProvider = "local",
-                    AuthenticationTime = _clock.UtcNow.UtcDateTime.Subtract(TimeSpan.FromSeconds(10))
+                    AuthenticationTime = _clock.GetUtcDateTime().Subtract(TimeSpan.FromSeconds(10))
                 }.CreatePrincipal()
             };
 
@@ -190,7 +193,7 @@ namespace IdentityServer.UnitTests.ResponseHandling.AuthorizeInteractionResponse
                 Subject = new IdentityServerUser("123")
                 {
                     IdentityProvider = "local",
-                    AuthenticationTime = _clock.UtcNow.UtcDateTime.Subtract(TimeSpan.FromSeconds(3700))
+                    AuthenticationTime = _clock.GetUtcDateTime().Subtract(TimeSpan.FromSeconds(3700))
                 }.CreatePrincipal()
             };
 

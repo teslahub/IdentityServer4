@@ -1,4 +1,4 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
@@ -9,8 +9,8 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using IdentityModel;
 using IdentityServer4.Models;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.Extensions.Logging;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4.Services
 {
@@ -27,8 +27,8 @@ namespace IdentityServer4.Services
         /// <summary>
         /// The system clock;
         /// </summary>
-        protected ISystemClock Clock { get; }
-        
+        protected IClockProvider Clock { get; }
+
         /// <summary>
         /// The IdentityServerTools used to create and the JWT.
         /// </summary>
@@ -58,7 +58,7 @@ namespace IdentityServer4.Services
         /// <param name="backChannelLogoutHttpClient"></param>
         /// <param name="logger"></param>
         public DefaultBackChannelLogoutService(
-            ISystemClock clock,
+            IClockProvider clock,
             IdentityServerTools tools,
             ILogoutNotificationService logoutNotificationService,
             IBackChannelLogoutHttpClient backChannelLogoutHttpClient,
@@ -138,12 +138,9 @@ namespace IdentityServer4.Services
         protected virtual async Task<string> CreateTokenAsync(BackChannelLogoutRequest request)
         {
             var claims = await CreateClaimsForTokenAsync(request);
-            if (claims.Any(x => x.Type == JwtClaimTypes.Nonce))
-            {
-                throw new InvalidOperationException("nonce claim is not allowed in the back-channel signout token.");
-            }
-
-            return await Tools.IssueJwtAsync(DefaultLogoutTokenLifetime, claims);
+            return claims.Any(x => x.Type == JwtClaimTypes.Nonce)
+                ? throw new InvalidOperationException("nonce claim is not allowed in the back-channel signout token.")
+                : await Tools.IssueJwtAsync(DefaultLogoutTokenLifetime, claims);
         }
 
         /// <summary>
@@ -162,10 +159,10 @@ namespace IdentityServer4.Services
 
             var claims = new List<Claim>
             {
-                new Claim(JwtClaimTypes.Subject, request.SubjectId),
-                new Claim(JwtClaimTypes.Audience, request.ClientId),
-                new Claim(JwtClaimTypes.JwtId, CryptoRandom.CreateUniqueId(16, CryptoRandom.OutputFormat.Hex)),
-                new Claim(JwtClaimTypes.Events, json, IdentityServerConstants.ClaimValueTypes.Json)
+                new(JwtClaimTypes.Subject, request.SubjectId),
+                new(JwtClaimTypes.Audience, request.ClientId),
+                new(JwtClaimTypes.JwtId, CryptoRandom.CreateUniqueId(16, CryptoRandom.OutputFormat.Hex)),
+                new(JwtClaimTypes.Events, json, IdentityServerConstants.ClaimValueTypes.Json)
             };
 
             if (request.SessionId != null)

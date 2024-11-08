@@ -2,17 +2,17 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
+using System;
 using System.Threading.Tasks;
-using IdentityServer4.Validation;
-using IdentityServer4.Hosting;
-using Microsoft.AspNetCore.Http;
 using IdentityServer4.Configuration;
-using Microsoft.Extensions.DependencyInjection;
+using IdentityServer4.Extensions;
+using IdentityServer4.Hosting;
 using IdentityServer4.Models;
 using IdentityServer4.Stores;
-using IdentityServer4.Extensions;
-using System;
-using Microsoft.AspNetCore.Authentication;
+using IdentityServer4.Validation;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4.Endpoints.Results
 {
@@ -37,7 +37,7 @@ namespace IdentityServer4.Endpoints.Results
         internal EndSessionResult(
             EndSessionValidationResult result,
             IdentityServerOptions options,
-            ISystemClock clock,
+            IClockProvider clock,
             IMessageStore<LogoutMessage> logoutMessageStore)
             : this(result)
         {
@@ -47,13 +47,13 @@ namespace IdentityServer4.Endpoints.Results
         }
 
         private IdentityServerOptions _options;
-        private ISystemClock _clock;
+        private IClockProvider _clock;
         private IMessageStore<LogoutMessage> _logoutMessageStore;
 
         private void Init(HttpContext context)
         {
             _options = _options ?? context.RequestServices.GetRequiredService<IdentityServerOptions>();
-            _clock = _clock ?? context.RequestServices.GetRequiredService<ISystemClock>();
+            _clock = _clock ?? context.RequestServices.GetRequiredService<IClockProvider>();
             _logoutMessageStore = _logoutMessageStore ?? context.RequestServices.GetRequiredService<IMessageStore<LogoutMessage>>();
         }
 
@@ -75,7 +75,7 @@ namespace IdentityServer4.Endpoints.Results
                 var logoutMessage = new LogoutMessage(validatedRequest);
                 if (logoutMessage.ContainsPayload)
                 {
-                    var msg = new Message<LogoutMessage>(logoutMessage, _clock.UtcNow.UtcDateTime);
+                    var msg = new Message<LogoutMessage>(logoutMessage, _clock.GetUtcDateTime());
                     id = await _logoutMessageStore.WriteAsync(msg);
                 }
             }

@@ -15,10 +15,10 @@ using IdentityServer4.Logging.Models;
 using IdentityServer4.Models;
 using IdentityServer4.Services;
 using IdentityServer4.Stores;
-using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4.Validation
 {
@@ -32,7 +32,7 @@ namespace IdentityServer4.Validation
         private readonly IClientStore _clients;
         private readonly IProfileService _profile;
         private readonly IKeyMaterialService _keys;
-        private readonly ISystemClock _clock;
+        private readonly IClockProvider _clock;
         private readonly TokenValidationLog _log;
 
         public TokenValidator(
@@ -44,7 +44,7 @@ namespace IdentityServer4.Validation
             IRefreshTokenStore refreshTokenStore,
             ICustomTokenValidator customValidator,
             IKeyMaterialService keys,
-            ISystemClock clock,
+            IClockProvider clock,
             ILogger<TokenValidator> logger)
         {
             _options = options;
@@ -369,7 +369,7 @@ namespace IdentityServer4.Validation
                 return Invalid(OidcConstants.ProtectedResourceErrors.InvalidToken);
             }
 
-            if (token.CreationTime.HasExceeded(token.Lifetime, _clock.UtcNow.UtcDateTime))
+            if (token.CreationTime.HasExceeded(token.Lifetime, _clock.GetUtcDateTime()))
             {
                 LogError("Token expired.");
 

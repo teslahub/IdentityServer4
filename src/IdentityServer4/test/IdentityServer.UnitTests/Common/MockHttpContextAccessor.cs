@@ -14,7 +14,6 @@ namespace IdentityServer.UnitTests.Common
 {
     internal class MockHttpContextAccessor : IHttpContextAccessor
     {
-        private HttpContext _context = new DefaultHttpContext();
         public MockAuthenticationService AuthenticationService { get; set; } = new MockAuthenticationService();
 
         public MockAuthenticationSchemeProvider Schemes { get; set; } = new MockAuthenticationSchemeProvider();
@@ -55,20 +54,12 @@ namespace IdentityServer.UnitTests.Common
                 services.AddSingleton(endSessionStore);
             }
 
-            _context.RequestServices = services.BuildServiceProvider();
+            services.AddLegacyClockProvider();
+            //services.AddClockProvider();
+
+            HttpContext.RequestServices = services.BuildServiceProvider();
         }
 
-        public HttpContext HttpContext
-        {
-            get
-            {
-                return _context;
-            }
-
-            set
-            {
-                _context = value;
-            }
-        }
+        public HttpContext HttpContext { get; set; } = new DefaultHttpContext();
     }
 }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
@@ -6,9 +6,10 @@ using System.Threading.Tasks;
 using IdentityModel;
 using IdentityServer4.Configuration;
 using IdentityServer4.Extensions;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
-using Microsoft.AspNetCore.Authentication;
+using NetLah.Extensions.ClockProvider;
 
 namespace IdentityServer4.Services
 {
@@ -36,7 +37,7 @@ namespace IdentityServer4.Services
         /// <summary>
         /// The clock
         /// </summary>
-        protected readonly ISystemClock Clock;
+        protected readonly IClockProvider Clock;
 
         /// <summary>
         /// The logger
@@ -58,7 +59,7 @@ namespace IdentityServer4.Services
         /// The name of the check session cookie.
         /// </value>
         protected string CheckSessionCookieName => Options.Authentication.CheckSessionCookieName;
-        
+
         /// <summary>
         /// Gets the domain of the check session cookie.
         /// </summary>
@@ -97,7 +98,7 @@ namespace IdentityServer4.Services
             IHttpContextAccessor httpContextAccessor,
             IAuthenticationHandlerProvider handlers,
             IdentityServerOptions options,
-            ISystemClock clock,
+            IClockProvider clock,
             ILogger<IUserSession> logger)
         {
             HttpContextAccessor = httpContextAccessor;
@@ -154,8 +155,15 @@ namespace IdentityServer4.Services
         /// </exception>
         public virtual async Task<string> CreateSessionIdAsync(ClaimsPrincipal principal, AuthenticationProperties properties)
         {
-            if (principal == null) throw new ArgumentNullException(nameof(principal));
-            if (properties == null) throw new ArgumentNullException(nameof(properties));
+            if (principal == null)
+            {
+                throw new ArgumentNullException(nameof(principal));
+            }
+
+            if (properties == null)
+            {
+                throw new ArgumentNullException(nameof(properties));
+            }
 
             var currentSubjectId = (await GetUserAsync())?.GetSubjectId();
             var newSubjectId = principal.GetSubjectId();
@@ -223,7 +231,7 @@ namespace IdentityServer4.Services
             {
                 // only remove it if we have it in the request
                 var options = CreateSessionIdCookieOptions();
-                options.Expires = Clock.UtcNow.UtcDateTime.AddYears(-1);
+                options.Expires = Clock.GetUtcDateTime().AddYears(-1);
 
                 HttpContext.Response.Cookies.Append(CheckSessionCookieName, ".", options);
             }
@@ -278,7 +286,10 @@ namespace IdentityServer4.Services
         /// <exception cref="ArgumentNullException">clientId</exception>
         public virtual async Task AddClientIdAsync(string clientId)
         {
-            if (clientId == null) throw new ArgumentNullException(nameof(clientId));
+            if (clientId == null)
+            {
+                throw new ArgumentNullException(nameof(clientId));
+            }
 
             await AuthenticateAsync();
             if (Properties != null)
@@ -323,7 +334,10 @@ namespace IdentityServer4.Services
         {
             await AuthenticateAsync();
 
-            if (Principal == null || Properties == null) throw new InvalidOperationException("User is not currently authenticated");
+            if (Principal == null || Properties == null)
+            {
+                throw new InvalidOperationException("User is not currently authenticated");
+            }
 
             var scheme = await HttpContext.GetCookieAuthenticationSchemeAsync();
             await HttpContext.SignInAsync(scheme, Principal, Properties);
