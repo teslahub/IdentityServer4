@@ -5,12 +5,15 @@ on:
     branches:
       - main
       - feature/**
+      - release/**
       - dev*
-      - dev/*
+      - dev/**
     tags:
       - "*.*.*"
   pull_request:
-    branches: [main]
+    branches: 
+      - main
+      - release/**
 
 env:
   DOTNET_NOLOGO: true
@@ -58,11 +61,11 @@ jobs:
       - name: push package MyGet
         env:
           SECRET_MYGET: ${{ secrets.MYGET }}
-        if: (env.SECRET_MYGET != null) && (matrix.runs-on == 'windows-latest') && (github.ref == 'refs/heads/main' || contains(github.ref, 'refs/tags/'))
+        if: (env.SECRET_MYGET != null) && (matrix.runs-on == 'windows-latest') && (github.ref == 'refs/heads/main' || contains(github.ref, 'refs/tags/') || contains(github.ref, 'refs/heads/release/'))
         run: dotnet nuget push .\nuget\*.nupkg -s https://www.myget.org/F/energy-company/api/v3/index.json --skip-duplicate -k ${{ env.SECRET_MYGET }}
 
       - name: push package CloudSmith
         env:
           SECRET_PUSH_CLOUDSMITH_TOKEN: ${{ secrets.PUSH_CLOUDSMITH_TOKEN }}
-        if: (env.SECRET_PUSH_CLOUDSMITH_TOKEN != null) && (matrix.runs-on == 'windows-latest') && (github.ref == 'refs/heads/main' || contains(github.ref, 'refs/tags/'))
+        if: (env.SECRET_PUSH_CLOUDSMITH_TOKEN != null) && (matrix.runs-on == 'windows-latest') && (github.ref == 'refs/heads/main' || contains(github.ref, 'refs/tags/') || contains(github.ref, 'refs/heads/release/'))
         run: dotnet nuget push .\nuget\*.nupkg -s https://nuget.cloudsmith.io/netlah/net-main1/v3/index.json --skip-duplicate -k ${{ env.SECRET_PUSH_CLOUDSMITH_TOKEN }}
