@@ -13,7 +13,12 @@ using IdentityServer4.Extensions;
 using IdentityServer4.Models;
 using IdentityServer4.Validation;
 using Xunit;
+
+#if NET8_0_OR_GREATER
+using static Duende.IdentityModel.OidcConstants;
+#else
 using static IdentityModel.OidcConstants;
+#endif
 
 namespace IdentityServer.UnitTests.ResponseHandling.AuthorizeInteractionResponseGenerator
 {

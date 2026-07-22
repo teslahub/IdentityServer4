@@ -1,11 +1,16 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
-using IdentityServer4.Models;
 using System.Collections.Generic;
+using IdentityServer4.Models;
 using static IdentityServer4.IdentityServerConstants;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServerHost.Configuration
 {
@@ -49,7 +54,7 @@ namespace IdentityServerHost.Configuration
             };
 
         // API resources are more formal representation of a resource with processing rules and their scopes (if any)
-        public static readonly IEnumerable<ApiResource> ApiResources = 
+        public static readonly IEnumerable<ApiResource> ApiResources =
             new[]
             {
                 new ApiResource("resource1", "Resource 1")
@@ -58,7 +63,7 @@ namespace IdentityServerHost.Configuration
 
                     Scopes = { "resource1.scope1", "shared.scope" }
                 },
-                
+
                 new ApiResource("resource2", "Resource 2")
                 {
                     ApiSecrets =

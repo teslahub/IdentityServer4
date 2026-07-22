@@ -1,10 +1,16 @@
-﻿using IdentityModel;
-using Microsoft.IdentityModel.Tokens;
-using System;
+﻿using System;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using Microsoft.IdentityModel.Tokens;
+using IdentityServer4.Internal;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Configuration
 {
@@ -63,16 +69,13 @@ namespace IdentityServer4.Configuration
         /// <returns></returns>
         public static string CreateHashClaimValue(string value, string tokenSigningAlgorithm)
         {
-            using (var sha = GetHashAlgorithmForSigningAlgorithm(tokenSigningAlgorithm))
-            {
-                var hash = sha.ComputeHash(Encoding.ASCII.GetBytes(value));
-                var size = (sha.HashSize / 8) / 2;
+            using var sha = GetHashAlgorithmForSigningAlgorithm(tokenSigningAlgorithm);
+            var hash = sha.ComputeHash(Encoding.ASCII.GetBytes(value));
+            var size = sha.HashSize / 8 / 2;
 
-                var leftPart = new byte[size];
-                Array.Copy(hash, leftPart, size);
-
-                return Base64Url.Encode(leftPart);
-            }
+            var leftPart = new byte[size];
+            Array.Copy(hash, leftPart, size);
+            return Base64UrlHelper.EncodeToString(leftPart);
         }
 
         /// <summary>
@@ -82,7 +85,7 @@ namespace IdentityServer4.Configuration
         /// <returns></returns>
         public static HashAlgorithm GetHashAlgorithmForSigningAlgorithm(string signingAlgorithm)
         {
-            var signingAlgorithmBits = int.Parse(signingAlgorithm.Substring(signingAlgorithm.Length - 3));
+            var signingAlgorithmBits = int.Parse(signingAlgorithm[^3..]);
 
             return signingAlgorithmBits switch
             {
@@ -125,9 +128,9 @@ namespace IdentityServer4.Configuration
         {
             var parameters = key.ECDsa.ExportParameters(false);
 
-            if (algorithm == SecurityAlgorithms.EcdsaSha256 && parameters.Curve.Oid.Value != Constants.CurveOids.P256
-                || algorithm == SecurityAlgorithms.EcdsaSha384 && parameters.Curve.Oid.Value != Constants.CurveOids.P384
-                || algorithm == SecurityAlgorithms.EcdsaSha512 && parameters.Curve.Oid.Value != Constants.CurveOids.P521)
+            if ((algorithm == SecurityAlgorithms.EcdsaSha256 && parameters.Curve.Oid.Value != Constants.CurveOids.P256)
+                || (algorithm == SecurityAlgorithms.EcdsaSha384 && parameters.Curve.Oid.Value != Constants.CurveOids.P384)
+                || (algorithm == SecurityAlgorithms.EcdsaSha512 && parameters.Curve.Oid.Value != Constants.CurveOids.P521))
             {
                 return false;
             }
@@ -136,9 +139,9 @@ namespace IdentityServer4.Configuration
         }
         internal static bool IsValidCrvValueForAlgorithm(string crv)
         {
-            return crv == JsonWebKeyECTypes.P256 ||
-                   crv == JsonWebKeyECTypes.P384 ||
-                   crv == JsonWebKeyECTypes.P521;
+            return crv is JsonWebKeyECTypes.P256 or
+                   JsonWebKeyECTypes.P384 or
+                   JsonWebKeyECTypes.P521;
         }
 
         internal static string GetRsaSigningAlgorithmValue(IdentityServerConstants.RsaSigningAlgorithm value)

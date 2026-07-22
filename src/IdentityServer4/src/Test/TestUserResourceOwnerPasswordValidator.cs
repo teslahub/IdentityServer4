@@ -4,10 +4,15 @@
 
 using System;
 using System.Threading.Tasks;
-using IdentityModel;
 using IdentityServer4.Extensions;
 using IdentityServer4.Validation;
 using NetLah.Extensions.ClockProvider;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Test
 {

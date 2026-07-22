@@ -13,6 +13,12 @@ using IdentityServer4.Models;
 using IdentityServer4.Test;
 using Xunit;
 
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel.Client;
+#else
+using IdentityModel.Client;
+#endif
+
 namespace IdentityServer.IntegrationTests.Conformance.Basic
 {
     public class ResponseTypeResponseModeTests
@@ -82,7 +88,7 @@ namespace IdentityServer.IntegrationTests.Conformance.Basic
             var response = await _mockPipeline.BrowserClient.GetAsync(url);
             response.StatusCode.Should().Be(HttpStatusCode.Found);
 
-            var authorization = new IdentityModel.Client.AuthorizeResponse(response.Headers.Location.ToString());
+            var authorization = new AuthorizeResponse(response.Headers.Location.ToString());
             authorization.IsError.Should().BeFalse();
             authorization.Code.Should().NotBeNull();
             authorization.State.Should().Be(state);
@@ -100,6 +106,17 @@ namespace IdentityServer.IntegrationTests.Conformance.Basic
             var state = Guid.NewGuid().ToString();
             var nonce = Guid.NewGuid().ToString();
 
+#if NET8_0_OR_GREATER
+            var exception  = Assert.ThrowsAny<Exception>(() => _mockPipeline.CreateAuthorizeUrl(
+                clientId: "code_client",
+                responseType: null, // missing
+                scope: "openid",
+                redirectUri: "https://code_client/callback",
+                state: state,
+                nonce: nonce));
+
+            exception.Message.Should().Contain("Parameter 'response_type'");
+#else
             var url = _mockPipeline.CreateAuthorizeUrl(
                 clientId: "code_client",
                 responseType: null, // missing
@@ -112,6 +129,7 @@ namespace IdentityServer.IntegrationTests.Conformance.Basic
             var response = await _mockPipeline.BrowserClient.GetAsync(url);
 
             _mockPipeline.ErrorMessage.Error.Should().Be("unsupported_response_type");
+#endif
         }
     }
 }

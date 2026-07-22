@@ -1,16 +1,21 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
-using IdentityServer4.Extensions;
-using IdentityServer4.Models;
-using IdentityServer4.Validation;
-using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using IdentityServer4.Extensions;
+using IdentityServer4.Models;
+using IdentityServer4.Validation;
+using Microsoft.Extensions.Logging;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Services
 {
@@ -116,7 +121,7 @@ namespace IdentityServer4.Services
 
             var outputClaims = new List<Claim>
             {
-                new Claim(JwtClaimTypes.ClientId, request.ClientId)
+                new(JwtClaimTypes.ClientId, request.ClientId)
             };
 
             // log if client ID is overwritten
@@ -179,7 +184,7 @@ namespace IdentityServer4.Services
                     }
                 }
 
-                foreach(var scope in resourceResult.Resources.ApiScopes)
+                foreach (var scope in resourceResult.Resources.ApiScopes)
                 {
                     // add claims configured on scopes
                     if (scope.UserClaims != null)
@@ -225,9 +230,9 @@ namespace IdentityServer4.Services
         {
             var claims = new List<Claim>
             {
-                new Claim(JwtClaimTypes.Subject, subject.GetSubjectId()),
-                new Claim(JwtClaimTypes.AuthenticationTime, subject.GetAuthenticationTimeEpoch().ToString(), ClaimValueTypes.Integer64),
-                new Claim(JwtClaimTypes.IdentityProvider, subject.GetIdentityProvider())
+                new(JwtClaimTypes.Subject, subject.GetSubjectId()),
+                new(JwtClaimTypes.AuthenticationTime, subject.GetAuthenticationTimeEpoch().ToString(), ClaimValueTypes.Integer64),
+                new(JwtClaimTypes.IdentityProvider, subject.GetIdentityProvider())
             };
 
             claims.AddRange(subject.GetAuthenticationMethods());
@@ -245,7 +250,10 @@ namespace IdentityServer4.Services
             var claims = new List<Claim>();
 
             var acr = subject.FindFirst(JwtClaimTypes.AuthenticationContextClassReference);
-            if (acr != null) claims.Add(acr);
+            if (acr != null)
+            {
+                claims.Add(acr);
+            }
 
             return claims;
         }

@@ -1,14 +1,19 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
-
-using IdentityModel;
-using IdentityServer4.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using IdentityServer4.Extensions;
+using IdentityServer4.Internal;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 #pragma warning disable 1591
 
@@ -29,7 +34,7 @@ namespace IdentityServer4.Validation
 
             if (value != null)
             {
-                value = value.Substring(prefix.Length);
+                value = value[prefix.Length..];
             }
 
             return value;
@@ -89,7 +94,10 @@ namespace IdentityServer4.Validation
 
         public static void AddAcrValue(this ValidatedAuthorizeRequest request, string value)
         {
-            if (String.IsNullOrWhiteSpace(value)) throw new ArgumentNullException(nameof(value));
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                throw new ArgumentNullException(nameof(value));
+            }
 
             request.AuthenticationContextReferenceClasses.Add(value);
             var acr_values = request.AuthenticationContextReferenceClasses.ToSpaceSeparatedString();
@@ -98,13 +106,30 @@ namespace IdentityServer4.Validation
 
         public static string GenerateSessionStateValue(this ValidatedAuthorizeRequest request)
         {
-            if (request == null) return null;
-            if (!request.IsOpenIdRequest) return null;
-            
-            if (request.SessionId == null) return null;
+            if (request == null)
+            {
+                return null;
+            }
 
-            if (request.ClientId.IsMissing()) return null;
-            if (request.RedirectUri.IsMissing()) return null;
+            if (!request.IsOpenIdRequest)
+            {
+                return null;
+            }
+
+            if (request.SessionId == null)
+            {
+                return null;
+            }
+
+            if (request.ClientId.IsMissing())
+            {
+                return null;
+            }
+
+            if (request.RedirectUri.IsMissing())
+            {
+                return null;
+            }
 
             var clientId = request.ClientId;
             var sessionId = request.SessionId;
@@ -125,7 +150,7 @@ namespace IdentityServer4.Validation
                 hash = sha.ComputeHash(bytes);
             }
 
-            return Base64Url.Encode(hash) + "." + salt;
+            return Base64UrlHelper.EncodeToString(hash) + "." + salt + "test";
         }
     }
 }

@@ -1,20 +1,25 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
+using System.Linq;
+using System.Threading.Tasks;
 using FluentAssertions;
-using IdentityModel.Client;
 using IdentityServer.IntegrationTests.Common;
 using IdentityServer4;
 using IdentityServer4.Configuration;
 using IdentityServer4.Models;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using System.Linq;
-using System.Threading.Tasks;
 using Testing.Dynamic;
 using Xunit;
 using JsonWebKey = Microsoft.IdentityModel.Tokens.JsonWebKey;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel.Client;
+#else
+using IdentityModel.Client;
+#endif
 
 namespace IdentityServer.IntegrationTests.Endpoints.Discovery
 {

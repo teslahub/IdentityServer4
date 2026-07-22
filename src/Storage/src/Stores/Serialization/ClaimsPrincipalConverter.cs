@@ -1,13 +1,18 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
 using System;
 using System.Linq;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 #pragma warning disable 1591
 
@@ -18,7 +23,10 @@ namespace IdentityServer4.Stores.Serialization
         public override ClaimsPrincipal Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             var source = JsonSerializer.Deserialize<ClaimsPrincipalLite>(ref reader, options);
-            if (source == null) return null;
+            if (source == null)
+            {
+                return null;
+            }
 
             var claims = source.Claims.Select(x => new Claim(x.Type, x.Value, x.ValueType));
             var id = new ClaimsIdentity(claims, source.AuthenticationType, JwtClaimTypes.Name, JwtClaimTypes.Role);

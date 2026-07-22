@@ -1,7 +1,10 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFrameworks>net9.0;net8.0;net6.0</TargetFrameworks>
+    <TargetFrameworks>net11.0;net10.0;net9.0;net8.0;net6.0</TargetFrameworks>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <SuppressTfmSupportBuildErrors>true</SuppressTfmSupportBuildErrors>
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,9 +16,17 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
-    <PackageReference Include="System.Security.Principal.Windows" />
-    
+    <PackageReference Include="Tec.IdentityServer4" />
     <ProjectReference Include="..\src\IdentityServer4.AspNetIdentity.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Azure.Identity 1.10.3, Microsoft.Identity.Client 4.56.0 -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-m5vv-6r4h-3vj9" />
+    <!-- Azure.Identity 1.10.3 -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-wvxc-855f-jvrv" />
+    <!-- Microsoft.Identity.Client 4.56.0 -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-x674-v45j-fwxw" />
   </ItemGroup>
 
 </Project>

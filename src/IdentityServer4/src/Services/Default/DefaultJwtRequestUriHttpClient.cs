@@ -1,14 +1,19 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
 using System;
-using IdentityServer4.Models;
-using Microsoft.Extensions.Logging;
 using System.Net.Http;
 using System.Threading.Tasks;
 using IdentityServer4.Configuration;
+using IdentityServer4.Models;
+using Microsoft.Extensions.Logging;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
 using IdentityModel;
+#endif
 
 namespace IdentityServer4.Services
 {
@@ -55,11 +60,11 @@ namespace IdentityServer4.Services
                 }
 
                 _logger.LogDebug("Success http response from jwt url {url}", url);
-                
+
                 var json = await response.Content.ReadAsStringAsync();
                 return json;
             }
-                
+
             _logger.LogError("Invalid http status code {status} from jwt url {url}", response.StatusCode, url);
             return null;
         }

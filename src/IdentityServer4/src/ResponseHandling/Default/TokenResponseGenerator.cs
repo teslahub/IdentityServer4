@@ -5,7 +5,6 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using IdentityModel;
 using IdentityServer4.Extensions;
 using IdentityServer4.Models;
 using IdentityServer4.Services;
@@ -13,6 +12,12 @@ using IdentityServer4.Stores;
 using IdentityServer4.Validation;
 using Microsoft.Extensions.Logging;
 using NetLah.Extensions.ClockProvider;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.ResponseHandling
 {
@@ -85,21 +90,15 @@ namespace IdentityServer4.ResponseHandling
         /// <returns></returns>
         public virtual async Task<TokenResponse> ProcessAsync(TokenRequestValidationResult request)
         {
-            switch (request.ValidatedRequest.GrantType)
+            return request.ValidatedRequest.GrantType switch
             {
-                case OidcConstants.GrantTypes.ClientCredentials:
-                    return await ProcessClientCredentialsRequestAsync(request);
-                case OidcConstants.GrantTypes.Password:
-                    return await ProcessPasswordRequestAsync(request);
-                case OidcConstants.GrantTypes.AuthorizationCode:
-                    return await ProcessAuthorizationCodeRequestAsync(request);
-                case OidcConstants.GrantTypes.RefreshToken:
-                    return await ProcessRefreshTokenRequestAsync(request);
-                case OidcConstants.GrantTypes.DeviceCode:
-                    return await ProcessDeviceCodeRequestAsync(request);
-                default:
-                    return await ProcessExtensionGrantRequestAsync(request);
-            }
+                OidcConstants.GrantTypes.ClientCredentials => await ProcessClientCredentialsRequestAsync(request),
+                OidcConstants.GrantTypes.Password => await ProcessPasswordRequestAsync(request),
+                OidcConstants.GrantTypes.AuthorizationCode => await ProcessAuthorizationCodeRequestAsync(request),
+                OidcConstants.GrantTypes.RefreshToken => await ProcessRefreshTokenRequestAsync(request),
+                OidcConstants.GrantTypes.DeviceCode => await ProcessDeviceCodeRequestAsync(request),
+                _ => await ProcessExtensionGrantRequestAsync(request),
+            };
         }
 
         /// <summary>

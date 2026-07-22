@@ -2,8 +2,13 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
 using System.Linq;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Models
 {
@@ -63,7 +68,7 @@ namespace IdentityServer4.Models
                 Name = IdentityServerConstants.StandardScopes.Email;
                 DisplayName = "Your email address";
                 Emphasize = true;
-                UserClaims = (Constants.ScopeToClaimsMapping[IdentityServerConstants.StandardScopes.Email].ToList());
+                UserClaims = Constants.ScopeToClaimsMapping[IdentityServerConstants.StandardScopes.Email].ToList();
             }
         }
 

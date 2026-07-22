@@ -1,23 +1,28 @@
 ﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
-
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using IdentityModel;
 using IdentityServer4.Configuration;
 using IdentityServer4.Events;
 using IdentityServer4.Extensions;
+using IdentityServer4.Internal;
 using IdentityServer4.Logging.Models;
 using IdentityServer4.Models;
 using IdentityServer4.Services;
 using IdentityServer4.Stores;
 using Microsoft.Extensions.Logging;
 using NetLah.Extensions.ClockProvider;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Validation
 {
@@ -150,21 +155,15 @@ namespace IdentityServer4.Validation
 
             _validatedRequest.GrantType = grantType;
 
-            switch (grantType)
+            return grantType switch
             {
-                case OidcConstants.GrantTypes.AuthorizationCode:
-                    return await RunValidationAsync(ValidateAuthorizationCodeRequestAsync, parameters);
-                case OidcConstants.GrantTypes.ClientCredentials:
-                    return await RunValidationAsync(ValidateClientCredentialsRequestAsync, parameters);
-                case OidcConstants.GrantTypes.Password:
-                    return await RunValidationAsync(ValidateResourceOwnerCredentialRequestAsync, parameters);
-                case OidcConstants.GrantTypes.RefreshToken:
-                    return await RunValidationAsync(ValidateRefreshTokenRequestAsync, parameters);
-                case OidcConstants.GrantTypes.DeviceCode:
-                    return await RunValidationAsync(ValidateDeviceCodeRequestAsync, parameters);
-                default:
-                    return await RunValidationAsync(ValidateExtensionGrantRequestAsync, parameters);
-            }
+                OidcConstants.GrantTypes.AuthorizationCode => await RunValidationAsync(ValidateAuthorizationCodeRequestAsync, parameters),
+                OidcConstants.GrantTypes.ClientCredentials => await RunValidationAsync(ValidateClientCredentialsRequestAsync, parameters),
+                OidcConstants.GrantTypes.Password => await RunValidationAsync(ValidateResourceOwnerCredentialRequestAsync, parameters),
+                OidcConstants.GrantTypes.RefreshToken => await RunValidationAsync(ValidateRefreshTokenRequestAsync, parameters),
+                OidcConstants.GrantTypes.DeviceCode => await RunValidationAsync(ValidateDeviceCodeRequestAsync, parameters),
+                _ => await RunValidationAsync(ValidateExtensionGrantRequestAsync, parameters),
+            };
         }
 
         private async Task<TokenRequestValidationResult> RunValidationAsync(Func<NameValueCollection, Task<TokenRequestValidationResult>> validationFunc, NameValueCollection parameters)
@@ -788,7 +787,7 @@ namespace IdentityServer4.Validation
 
             var codeVerifierBytes = Encoding.ASCII.GetBytes(codeVerifier);
             var hashedBytes = codeVerifierBytes.Sha256();
-            var transformedCodeVerifier = Base64Url.Encode(hashedBytes);
+            var transformedCodeVerifier = Base64UrlHelper.EncodeToString(hashedBytes);
 
             return TimeConstantComparer.IsEqual(transformedCodeVerifier.Sha256(), codeChallenge);
         }

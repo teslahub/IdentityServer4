@@ -2,12 +2,17 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
-using IdentityServer4.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
+using IdentityServer4.Extensions;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4
 {
@@ -52,7 +57,10 @@ namespace IdentityServer4
         /// <param name="subjectId">The subject ID</param>
         public IdentityServerUser(string subjectId)
         {
-            if (subjectId.IsMissing()) throw new ArgumentException("SubjectId is mandatory", nameof(subjectId));
+            if (subjectId.IsMissing())
+            {
+                throw new ArgumentException("SubjectId is mandatory", nameof(subjectId));
+            }
 
             SubjectId = subjectId;
         }
@@ -64,8 +72,12 @@ namespace IdentityServer4
         /// <exception cref="ArgumentNullException"></exception>
         public ClaimsPrincipal CreatePrincipal()
         {
-            if (SubjectId.IsMissing()) throw new ArgumentException("SubjectId is mandatory", nameof(SubjectId));
-            var claims = new List<Claim> { new Claim(JwtClaimTypes.Subject, SubjectId) };
+            if (SubjectId.IsMissing())
+            {
+                throw new ArgumentException("SubjectId is mandatory", nameof(SubjectId));
+            }
+
+            var claims = new List<Claim> { new(JwtClaimTypes.Subject, SubjectId) };
 
             if (DisplayName.IsPresent())
             {

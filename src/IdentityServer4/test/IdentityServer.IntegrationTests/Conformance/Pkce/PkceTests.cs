@@ -1,6 +1,5 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
-
 
 using System;
 using System.Collections.Generic;
@@ -8,13 +7,20 @@ using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
 using FluentAssertions;
-using IdentityModel;
-using IdentityModel.Client;
 using IdentityServer.IntegrationTests.Common;
 using IdentityServer4;
+using IdentityServer4.Internal;
 using IdentityServer4.Models;
 using IdentityServer4.Test;
 using Xunit;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+using Duende.IdentityModel.Client;
+#else
+using IdentityModel;
+using IdentityModel.Client;
+#endif
 
 namespace IdentityServer.IntegrationTests.Conformance.Pkce
 {
@@ -22,9 +28,9 @@ namespace IdentityServer.IntegrationTests.Conformance.Pkce
     {
         private const string Category = "PKCE";
 
-        private IdentityServerPipeline _pipeline = new IdentityServerPipeline();
+        private readonly IdentityServerPipeline _pipeline = new();
 
-        private Client client;
+        private readonly Client client;
 
         private const string client_id = "code_client";
         private const string client_id_optional = "code_client_optional";
@@ -33,10 +39,10 @@ namespace IdentityServer.IntegrationTests.Conformance.Pkce
         private const string client_id_pkce_plain = "codewithproofkey_plain_client";
 
 
-        private string redirect_uri = "https://code_client/callback";
-        private string code_verifier = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-        private string client_secret = "secret";
-        private string response_type = "code";
+        private readonly string redirect_uri = "https://code_client/callback";
+        private readonly string code_verifier = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        private readonly string client_secret = "secret";
+        private readonly string response_type = "code";
 
         public PkceTests()
         {
@@ -46,9 +52,9 @@ namespace IdentityServer.IntegrationTests.Conformance.Pkce
                 Username = "bob",
                 Claims = new Claim[]
                 {
-                        new Claim("name", "Bob Loblaw"),
-                        new Claim("email", "bob@loblaw.com"),
-                        new Claim("role", "Attorney")
+                        new("name", "Bob Loblaw"),
+                        new("email", "bob@loblaw.com"),
+                        new("role", "Attorney")
                 }
             });
             _pipeline.IdentityScopes.Add(new IdentityResources.OpenId());
@@ -59,7 +65,7 @@ namespace IdentityServer.IntegrationTests.Conformance.Pkce
                 ClientId = client_id,
                 ClientSecrets = new List<Secret>
                 {
-                    new Secret(client_secret.Sha256())
+                    new(client_secret.Sha256())
                 },
 
                 AllowedGrantTypes = GrantTypes.Code,
@@ -79,7 +85,7 @@ namespace IdentityServer.IntegrationTests.Conformance.Pkce
                 ClientId = client_id_optional,
                 ClientSecrets = new List<Secret>
                 {
-                    new Secret(client_secret.Sha256())
+                    new(client_secret.Sha256())
                 },
 
                 AllowedGrantTypes = GrantTypes.Code,
@@ -99,7 +105,7 @@ namespace IdentityServer.IntegrationTests.Conformance.Pkce
                 ClientId = client_id_pkce,
                 ClientSecrets = new List<Secret>
                 {
-                    new Secret(client_secret.Sha256())
+                    new(client_secret.Sha256())
                 },
 
                 AllowedGrantTypes = GrantTypes.Code,
@@ -121,7 +127,7 @@ namespace IdentityServer.IntegrationTests.Conformance.Pkce
                 ClientId = client_id_plain,
                 ClientSecrets = new List<Secret>
                 {
-                    new Secret(client_secret.Sha256())
+                    new(client_secret.Sha256())
                 },
 
                 AllowedGrantTypes = GrantTypes.Code,
@@ -142,7 +148,7 @@ namespace IdentityServer.IntegrationTests.Conformance.Pkce
                 ClientId = client_id_pkce_plain,
                 ClientSecrets = new List<Secret>
                 {
-                    new Secret(client_secret.Sha256())
+                    new(client_secret.Sha256())
                 },
 
                 AllowedGrantTypes = GrantTypes.Code,
@@ -280,7 +286,7 @@ namespace IdentityServer.IntegrationTests.Conformance.Pkce
 
             authorizeResponse.Should().BeNull();
         }
-        
+
         [Fact]
         [Trait("Category", Category)]
         public async Task Code_verifier_should_not_be_accepted_if_no_code_challenge_was_used()
@@ -329,7 +335,7 @@ namespace IdentityServer.IntegrationTests.Conformance.Pkce
                 IdentityServerConstants.StandardScopes.OpenId,
                 redirect_uri,
                 nonce: nonce,
-                codeChallenge:"a");
+                codeChallenge: "a");
 
             _pipeline.ErrorWasCalled.Should().BeTrue();
             _pipeline.ErrorMessage.Error.Should().Be(OidcConstants.AuthorizeErrors.InvalidRequest);
@@ -534,7 +540,7 @@ namespace IdentityServer.IntegrationTests.Conformance.Pkce
         {
             var codeVerifierBytes = Encoding.ASCII.GetBytes(codeVerifier);
             var hashedBytes = codeVerifierBytes.Sha256();
-            var transformedCodeVerifier = Base64Url.Encode(hashedBytes);
+            var transformedCodeVerifier = Base64UrlHelper.EncodeToString(hashedBytes);
 
             return transformedCodeVerifier;
         }

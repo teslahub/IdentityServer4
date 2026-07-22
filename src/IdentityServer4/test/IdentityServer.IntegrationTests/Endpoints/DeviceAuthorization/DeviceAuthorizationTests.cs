@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Net;
@@ -7,10 +7,15 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using FluentAssertions;
-using IdentityModel;
 using IdentityServer.IntegrationTests.Common;
 using IdentityServer4.Models;
 using Xunit;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer.IntegrationTests.Endpoints.DeviceAuthorization
 {
@@ -18,16 +23,16 @@ namespace IdentityServer.IntegrationTests.Endpoints.DeviceAuthorization
     {
         private const string Category = "Device authorization endpoint";
 
-        private IdentityServerPipeline _mockPipeline = new IdentityServerPipeline();
+        private readonly IdentityServerPipeline _mockPipeline = new();
 
         public DeviceAuthorizationTests()
         {
             _mockPipeline.Clients.Add(new Client
             {
                 ClientId = "client1",
-                ClientSecrets = {new Secret("secret".Sha256())},
+                ClientSecrets = { new Secret("secret".Sha256()) },
                 AllowedGrantTypes = GrantTypes.DeviceFlow,
-                AllowedScopes = {"openid"}
+                AllowedScopes = { "openid" }
             });
 
             _mockPipeline.IdentityScopes.AddRange(new IdentityResource[] {
@@ -115,7 +120,7 @@ namespace IdentityServer.IntegrationTests.Endpoints.DeviceAuthorization
 
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             response.Content.Headers.ContentType.MediaType.Should().Be("application/json");
-            
+
             var resultDto = ParseJsonBody<ResultDto>(await response.Content.ReadAsStreamAsync());
 
             resultDto.Should().NotBeNull();
@@ -132,11 +137,9 @@ namespace IdentityServer.IntegrationTests.Endpoints.DeviceAuthorization
         private T ParseJsonBody<T>(Stream streamBody)
         {
             streamBody.Position = 0;
-            using (var reader = new StreamReader(streamBody))
-            {
-                var jsonString = reader.ReadToEnd();
-                return JsonSerializer.Deserialize<T>(jsonString);
-            }
+            using var reader = new StreamReader(streamBody);
+            var jsonString = reader.ReadToEnd();
+            return JsonSerializer.Deserialize<T>(jsonString);
         }
 
         internal class ResultDto

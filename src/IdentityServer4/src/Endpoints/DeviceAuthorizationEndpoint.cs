@@ -1,10 +1,9 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using IdentityModel;
 using IdentityServer4.Endpoints.Results;
 using IdentityServer4.Events;
 using IdentityServer4.Extensions;
@@ -14,6 +13,12 @@ using IdentityServer4.Services;
 using IdentityServer4.Validation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Endpoints
 {
@@ -69,7 +74,10 @@ namespace IdentityServer4.Endpoints
 
             // validate client
             var clientResult = await _clientValidator.ValidateAsync(context);
-            if (clientResult.Client == null) return Error(OidcConstants.TokenErrors.InvalidClient);
+            if (clientResult.Client == null)
+            {
+                return Error(OidcConstants.TokenErrors.InvalidClient);
+            }
 
             // validate request
             var form = (await context.Request.ReadFormAsync()).AsNameValueCollection();

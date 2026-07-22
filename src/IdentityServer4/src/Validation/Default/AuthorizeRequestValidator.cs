@@ -1,20 +1,25 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
-using IdentityServer4.Configuration;
-using IdentityServer4.Extensions;
-using IdentityServer4.Models;
-using IdentityServer4.Services;
-using IdentityServer4.Stores;
-using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Specialized;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using IdentityServer4.Configuration;
+using IdentityServer4.Extensions;
 using IdentityServer4.Logging.Models;
+using IdentityServer4.Models;
+using IdentityServer4.Services;
+using IdentityServer4.Stores;
+using Microsoft.Extensions.Logging;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Validation
 {
@@ -31,7 +36,7 @@ namespace IdentityServer4.Validation
         private readonly ILogger _logger;
 
         private readonly ResponseTypeEqualityComparer
-            _responseTypeEqualityComparer = new ResponseTypeEqualityComparer();
+            _responseTypeEqualityComparer = new();
 
         public AuthorizeRequestValidator(
             IdentityServerOptions options,
@@ -65,7 +70,7 @@ namespace IdentityServer4.Validation
                 Subject = subject ?? Principal.Anonymous,
                 Raw = parameters ?? throw new ArgumentNullException(nameof(parameters))
             };
-            
+
             // load client_id
             // client_id must always be present on the request
             var loadClientResult = await LoadClientAsync(request);
@@ -271,10 +276,13 @@ namespace IdentityServer4.Validation
                 // merge jwt payload values into original request parameters
                 foreach (var key in jwtRequestValidationResult.Payload.Keys)
                 {
-                    if (ignoreKeys.Contains(key)) continue;
-                    
+                    if (ignoreKeys.Contains(key))
+                    {
+                        continue;
+                    }
+
                     var value = jwtRequestValidationResult.Payload[key];
-                    
+
                     var qsValue = request.Raw.Get(key);
                     if (qsValue != null)
                     {
@@ -409,7 +417,7 @@ namespace IdentityServer4.Validation
             //////////////////////////////////////////////////////////
             // check if PKCE is required and validate parameters
             //////////////////////////////////////////////////////////
-            if (request.GrantType == GrantType.AuthorizationCode || request.GrantType == GrantType.Hybrid)
+            if (request.GrantType is GrantType.AuthorizationCode or GrantType.Hybrid)
             {
                 _logger.LogDebug("Checking for PKCE parameters");
 
@@ -568,8 +576,8 @@ namespace IdentityServer4.Validation
             // check scope vs response_type plausability
             //////////////////////////////////////////////////////////
             var requirement = Constants.ResponseTypeToScopeRequirement[request.ResponseType];
-            if (requirement == Constants.ScopeRequirement.Identity ||
-                requirement == Constants.ScopeRequirement.IdentityOnly)
+            if (requirement is Constants.ScopeRequirement.Identity or
+                Constants.ScopeRequirement.IdentityOnly)
             {
                 if (request.IsOpenIdRequest == false)
                 {
@@ -660,8 +668,8 @@ namespace IdentityServer4.Validation
             }
             else
             {
-                if (request.GrantType == GrantType.Implicit ||
-                    request.GrantType == GrantType.Hybrid)
+                if (request.GrantType is GrantType.Implicit or
+                    GrantType.Hybrid)
                 {
                     // only openid requests require nonce
                     if (request.IsOpenIdRequest)

@@ -3,9 +3,14 @@
 
 
 using System.Collections.Generic;
-using IdentityModel;
 using IdentityServer4.Extensions;
 using IdentityServer4.Validation;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Logging.Models
 {
@@ -25,7 +30,7 @@ namespace IdentityServer4.Logging.Models
             Raw = request.Raw.ToScrubbedDictionary(OidcConstants.EndSessionRequest.IdTokenHint);
 
             SubjectId = "unknown";
-            
+
             var subjectClaim = request.Subject?.FindFirst(JwtClaimTypes.Subject);
             if (subjectClaim != null)
             {

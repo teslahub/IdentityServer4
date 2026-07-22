@@ -7,10 +7,15 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using IdentityModel;
 using IdentityServer4.Models;
 using Microsoft.Extensions.Logging;
 using NetLah.Extensions.ClockProvider;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Services
 {
@@ -88,7 +93,7 @@ namespace IdentityServer4.Services
         /// <returns></returns>
         protected virtual Task SendLogoutNotificationsAsync(IEnumerable<BackChannelLogoutRequest> requests)
         {
-            requests = requests ?? Enumerable.Empty<BackChannelLogoutRequest>();
+            requests ??= Enumerable.Empty<BackChannelLogoutRequest>();
             var tasks = requests.Select(SendLogoutNotificationAsync).ToArray();
             return Task.WhenAll(tasks);
         }

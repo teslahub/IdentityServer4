@@ -15,4 +15,8 @@
     <PackageReference Update="Tec.IdentityServer4.Storage" Version="$(IdentityServerVersion)" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Update="Bullseye" Version="5.*" />
+  </ItemGroup>
+
 </Project>

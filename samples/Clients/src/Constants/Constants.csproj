@@ -5,7 +5,8 @@
   </PropertyGroup>
 
   <ItemGroup> 
-    <PackageReference Include="IdentityModel" />
+    <PackageReference Include="Duende.IdentityModel" />
+	<PackageReference Include="IdentityModel" />
     <PackageReference Include="Newtonsoft.Json" />
   </ItemGroup>
 </Project>

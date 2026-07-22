@@ -2,18 +2,23 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
-using IdentityServer4.Endpoints.Results;
-using IdentityServer4.Hosting;
-using IdentityServer4.Validation;
-using Microsoft.Extensions.Logging;
 using System.Net;
 using System.Threading.Tasks;
-using IdentityServer4.Services;
-using Microsoft.AspNetCore.Http;
+using IdentityServer4.Endpoints.Results;
 using IdentityServer4.Events;
-using IdentityServer4.ResponseHandling;
 using IdentityServer4.Extensions;
+using IdentityServer4.Hosting;
+using IdentityServer4.ResponseHandling;
+using IdentityServer4.Services;
+using IdentityServer4.Validation;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Endpoints
 {
@@ -115,7 +120,10 @@ namespace IdentityServer4.Endpoints
                 _logger.LogInformation("No matching token found");
             }
 
-            if (response.Error.IsPresent()) return new TokenRevocationErrorResult(response.Error);
+            if (response.Error.IsPresent())
+            {
+                return new TokenRevocationErrorResult(response.Error);
+            }
 
             return new StatusCodeResult(HttpStatusCode.OK);
         }

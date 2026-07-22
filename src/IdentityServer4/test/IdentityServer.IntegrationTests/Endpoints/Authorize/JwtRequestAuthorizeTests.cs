@@ -12,8 +12,6 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using System.Threading.Tasks;
 using FluentAssertions;
-using IdentityModel;
-using IdentityModel.Client;
 using IdentityServer.IntegrationTests.Common;
 using IdentityServer4;
 using IdentityServer4.Configuration;
@@ -22,6 +20,14 @@ using IdentityServer4.Test;
 using Microsoft.IdentityModel.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Xunit;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+using Duende.IdentityModel.Client;
+#else
+using IdentityModel;
+using IdentityModel.Client;
+#endif
 
 namespace IdentityServer.IntegrationTests.Endpoints.Authorize
 {

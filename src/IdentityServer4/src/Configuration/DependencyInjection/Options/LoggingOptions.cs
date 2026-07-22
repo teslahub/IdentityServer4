@@ -1,9 +1,14 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
 using System.Collections.Generic;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
 using IdentityModel;
+#endif
 
 namespace IdentityServer4.Configuration
 {
@@ -15,7 +20,7 @@ namespace IdentityServer4.Configuration
         /// <summary>
         /// 
         /// </summary>
-        public ICollection<string> TokenRequestSensitiveValuesFilter { get; set; } = 
+        public ICollection<string> TokenRequestSensitiveValuesFilter { get; set; } =
             new HashSet<string>
             {
                 OidcConstants.TokenRequest.ClientSecret,
@@ -28,7 +33,7 @@ namespace IdentityServer4.Configuration
         /// <summary>
         /// 
         /// </summary>
-        public ICollection<string> AuthorizeRequestSensitiveValuesFilter { get; set; } = 
+        public ICollection<string> AuthorizeRequestSensitiveValuesFilter { get; set; } =
             new HashSet<string>
             {
                 OidcConstants.AuthorizeRequest.IdTokenHint

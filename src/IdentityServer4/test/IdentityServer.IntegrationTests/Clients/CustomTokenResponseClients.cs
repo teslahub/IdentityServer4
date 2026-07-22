@@ -1,17 +1,22 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using FluentAssertions;
-using IdentityModel.Client;
-using IdentityServer.IntegrationTests.Clients.Setup;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.TestHost;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
+using FluentAssertions;
+using IdentityServer.IntegrationTests.Clients.Setup;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
 using Testing.Dynamic;
 using Xunit;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel.Client;
+#else
+using IdentityModel.Client;
+#endif
 
 namespace IdentityServer.IntegrationTests.Clients
 {
@@ -47,7 +52,7 @@ namespace IdentityServer.IntegrationTests.Clients
             // raw fields
             var fields = JsonHelper.ToDictionary(response);
             fields.Should().Contain("string_value", "some_string");
-            ((long) fields["int_value"]).Should().Be(42);
+            ((long)fields["int_value"]).Should().Be(42);
 
             fields.TryGetValue("identity_token", out var temp).Should().BeFalse();
             fields.TryGetValue("refresh_token", out temp).Should().BeFalse();
@@ -111,7 +116,7 @@ namespace IdentityServer.IntegrationTests.Clients
             // raw fields
             var fields = JsonHelper.ToDictionary(response);
             fields.Should().Contain("string_value", "some_string");
-            ((long) fields["int_value"]).Should().Be(42);
+            ((long)fields["int_value"]).Should().Be(42);
 
             fields.TryGetValue("identity_token", out var temp).Should().BeFalse();
             fields.TryGetValue("refresh_token", out temp).Should().BeFalse();
@@ -164,7 +169,7 @@ namespace IdentityServer.IntegrationTests.Clients
             // raw fields
             var fields = JsonHelper.ToDictionary(response);
             fields.Should().Contain("string_value", "some_string");
-            ((long) fields["int_value"]).Should().Be(42);
+            ((long)fields["int_value"]).Should().Be(42);
 
             fields.TryGetValue("identity_token", out var temp).Should().BeFalse();
             fields.TryGetValue("refresh_token", out temp).Should().BeFalse();
@@ -233,7 +238,7 @@ namespace IdentityServer.IntegrationTests.Clients
             // raw fields
             var fields = JsonHelper.ToDictionary(response);
             fields.Should().Contain("string_value", "some_string");
-            ((long) fields["int_value"]).Should().Be(42);
+            ((long)fields["int_value"]).Should().Be(42);
 
             fields.TryGetValue("identity_token", out var temp).Should().BeFalse();
             fields.TryGetValue("refresh_token", out temp).Should().BeFalse();

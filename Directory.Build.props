@@ -6,7 +6,7 @@
 
     <!-- Embed source files that are not tracked by the source control manager in the PDB -->
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
-
+    <!--<UseRazorSourceGenerator>false</UseRazorSourceGenerator>-->
     <LangVersion>9.0</LangVersion>
   </PropertyGroup>
 

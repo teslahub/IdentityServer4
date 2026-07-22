@@ -1,15 +1,20 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
+using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
+using System.Linq;
+using System.Security.Claims;
 using IdentityServer4.Configuration;
 using IdentityServer4.Models;
-using System.Collections.Specialized;
-using System.Security.Claims;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
 using IdentityModel;
-using System.Linq;
-using System;
+#endif
 
 namespace IdentityServer4.Validation
 {
@@ -75,7 +80,7 @@ namespace IdentityServer4.Validation
         /// The session identifier.
         /// </value>
         public string SessionId { get; set; }
-        
+
         /// <summary>
         /// Gets or sets the identity server options.
         /// </summary>

@@ -1,4 +1,4 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
@@ -6,11 +6,16 @@ using System.Collections.Generic;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using FluentAssertions;
-using IdentityModel.Client;
 using IdentityServer.IntegrationTests.Common;
 using IdentityServer4.Models;
 using IdentityServer4.Test;
 using Xunit;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel.Client;
+#else
+using IdentityModel.Client;
+#endif
 
 namespace IdentityServer.IntegrationTests.Pipeline
 {
@@ -18,9 +23,9 @@ namespace IdentityServer.IntegrationTests.Pipeline
     {
         private const string Category = "Subpath endpoint";
 
-        private IdentityServerPipeline _mockPipeline = new IdentityServerPipeline();
+        private readonly IdentityServerPipeline _mockPipeline = new();
 
-        private Client _client1;
+        private readonly Client _client1;
 
         public SubpathHosting()
         {
@@ -42,9 +47,9 @@ namespace IdentityServer.IntegrationTests.Pipeline
                 Username = "bob",
                 Claims = new Claim[]
                 {
-                    new Claim("name", "Bob Loblaw"),
-                    new Claim("email", "bob@loblaw.com"),
-                    new Claim("role", "Attorney")
+                    new("name", "Bob Loblaw"),
+                    new("email", "bob@loblaw.com"),
+                    new("role", "Attorney")
                 }
             });
 
@@ -53,7 +58,7 @@ namespace IdentityServer.IntegrationTests.Pipeline
                 new IdentityResources.Profile(),
                 new IdentityResources.Email()
             });
-            
+
             _mockPipeline.Initialize("/subpath");
         }
 

@@ -11,12 +11,18 @@ namespace IdentityServer4.EntityFramework.IntegrationTests
     /// </summary>
     public class DatabaseProviderBuilder
     {
-#if NET9_0
+#if NET11_0
+        private const string NetFrameworkTarget = "11.0";
+#elif NET10_0
+        private const string NetFrameworkTarget = "10.0";
+#elif NET9_0
         private const string NetFrameworkTarget = "9.0";
 #elif NET8_0
         private const string NetFrameworkTarget = "8.0";
-#else
+#elif NET6_0
         private const string NetFrameworkTarget = "6.0";
+#else
+        private const string NetFrameworkTarget = "nEEDtFM";
 #endif
 
         public static DbContextOptions<T> BuildInMemory<T>(string name) where T : DbContext

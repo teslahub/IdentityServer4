@@ -1,9 +1,14 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using IdentityModel.Client;
 using Microsoft.IdentityModel.Tokens;
 using Testing.Dynamic;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel.Client;
+#else
+using IdentityModel.Client;
+#endif
 
 namespace IdentityServer
 {

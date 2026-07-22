@@ -2,13 +2,18 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
-using IdentityServer4.Extensions;
-using IdentityServer4.Models;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
-using System;
+using IdentityServer4.Extensions;
+using IdentityServer4.Models;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Validation
 {
@@ -48,11 +53,30 @@ namespace IdentityServer4.Validation
         {
             IsError = false;
 
-            if (principal.Identities.Count() != 1) throw new InvalidOperationException("only a single identity supported");
-            if (principal.FindFirst(JwtClaimTypes.Subject) == null) throw new InvalidOperationException("sub claim is missing");
-            if (principal.FindFirst(JwtClaimTypes.IdentityProvider) == null) throw new InvalidOperationException("idp claim is missing");
-            if (principal.FindFirst(JwtClaimTypes.AuthenticationMethod) == null) throw new InvalidOperationException("amr claim is missing");
-            if (principal.FindFirst(JwtClaimTypes.AuthenticationTime) == null) throw new InvalidOperationException("auth_time claim is missing");
+            if (principal.Identities.Count() != 1)
+            {
+                throw new InvalidOperationException("only a single identity supported");
+            }
+
+            if (principal.FindFirst(JwtClaimTypes.Subject) == null)
+            {
+                throw new InvalidOperationException("sub claim is missing");
+            }
+
+            if (principal.FindFirst(JwtClaimTypes.IdentityProvider) == null)
+            {
+                throw new InvalidOperationException("idp claim is missing");
+            }
+
+            if (principal.FindFirst(JwtClaimTypes.AuthenticationMethod) == null)
+            {
+                throw new InvalidOperationException("amr claim is missing");
+            }
+
+            if (principal.FindFirst(JwtClaimTypes.AuthenticationTime) == null)
+            {
+                throw new InvalidOperationException("auth_time claim is missing");
+            }
 
             Subject = principal;
             CustomResponse = customResponse;
@@ -112,10 +136,10 @@ namespace IdentityServer4.Validation
 
             var resultClaims = new List<Claim>
             {
-                new Claim(JwtClaimTypes.Subject, subject),
-                new Claim(JwtClaimTypes.AuthenticationMethod, authenticationMethod),
-                new Claim(JwtClaimTypes.IdentityProvider, identityProvider),
-                new Claim(JwtClaimTypes.AuthenticationTime, new DateTimeOffset(authTime).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
+                new(JwtClaimTypes.Subject, subject),
+                new(JwtClaimTypes.AuthenticationMethod, authenticationMethod),
+                new(JwtClaimTypes.IdentityProvider, identityProvider),
+                new(JwtClaimTypes.AuthenticationTime, new DateTimeOffset(authTime).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
             };
 
             if (!claims.IsNullOrEmptyEx())

@@ -2,11 +2,16 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Models
 {
@@ -48,7 +53,7 @@ namespace IdentityServer4.Models
         /// The audiences.
         /// </value>
         public ICollection<string> Audiences { get; set; } = new HashSet<string>();
-        
+
         /// <summary>
         /// Gets or sets the issuer.
         /// </summary>
@@ -56,7 +61,7 @@ namespace IdentityServer4.Models
         /// The issuer.
         /// </value>
         public string Issuer { get; set; }
-        
+
         /// <summary>
         /// Gets or sets the creation time.
         /// </summary>
@@ -64,7 +69,7 @@ namespace IdentityServer4.Models
         /// The creation time.
         /// </value>
         public DateTime CreationTime { get; set; }
-        
+
         /// <summary>
         /// Gets or sets the lifetime.
         /// </summary>
@@ -104,7 +109,7 @@ namespace IdentityServer4.Models
         /// The description.
         /// </value>
         public string Description { get; set; }
-        
+
         /// <summary>
         /// Gets or sets the claims.
         /// </summary>

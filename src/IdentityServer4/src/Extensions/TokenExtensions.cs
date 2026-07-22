@@ -7,11 +7,16 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
 using System.Text.Json;
-using IdentityModel;
 using IdentityServer4.Configuration;
 using IdentityServer4.Models;
 using Microsoft.Extensions.Logging;
 using NetLah.Extensions.ClockProvider;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Extensions
 {
@@ -92,7 +97,7 @@ namespace IdentityServer4.Extensions
                 }
 
                 var simpleClaimTypes = token.Claims.Where(c =>
-                    c.Type != JwtClaimTypes.AuthenticationMethod && c.Type != JwtClaimTypes.Scope)
+                    c.Type is not JwtClaimTypes.AuthenticationMethod and not JwtClaimTypes.Scope)
                     .Select(c => c.Type)
                     .Distinct();
 
@@ -136,7 +141,7 @@ namespace IdentityServer4.Extensions
                 return bool.Parse(claim.Value);
             }
 
-            if (claim.ValueType == ClaimValueTypes.Integer || claim.ValueType == ClaimValueTypes.Integer32)
+            if (claim.ValueType is ClaimValueTypes.Integer or ClaimValueTypes.Integer32)
             {
                 return int.Parse(claim.Value);
             }

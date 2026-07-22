@@ -1,14 +1,14 @@
-﻿using Microsoft.AspNetCore.Builder;
+﻿using IdentityServer4;
+using IdentityServer4.Models;
+using IdentityServerHost.Configuration;
+using IdentityServerHost.Data;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using IdentityServerHost.Data;
-using IdentityServerHost.Configuration;
-using IdentityServer4.Models;
 using Microsoft.Extensions.Hosting;
-using IdentityServer4;
 
 namespace IdentityServerHost
 {
@@ -52,6 +52,9 @@ namespace IdentityServerHost
                     options.CallbackPath = "/signin-google";
                     options.Scope.Add("email");
                 });
+
+            // New .NET 8.0 and greater
+            services.AddLegacyClockProvider();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

@@ -1,17 +1,22 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
+using System;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 using IdentityServer4.Configuration;
 using IdentityServer4.Extensions;
 using IdentityServer4.Models;
-using Microsoft.Extensions.Logging;
-using System;
-using System.Text;
-using System.Threading.Tasks;
-using System.Linq;
-using IdentityModel;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Validation
 {
@@ -65,7 +70,7 @@ namespace IdentityServer4.Validation
                 return notfound;
             }
 
-            var parameter = authorizationHeader.Substring("Basic ".Length);
+            var parameter = authorizationHeader["Basic ".Length..];
 
             string pair;
             try
@@ -91,8 +96,8 @@ namespace IdentityServer4.Validation
                 return notfound;
             }
 
-            var clientId = pair.Substring(0, ix);
-            var secret = pair.Substring(ix + 1);
+            var clientId = pair[..ix];
+            var secret = pair[(ix + 1)..];
 
             if (clientId.IsPresent())
             {
@@ -142,7 +147,10 @@ namespace IdentityServer4.Validation
         // 2.3.1
         private string Decode(string value)
         {
-            if (value.IsMissing()) return string.Empty;
+            if (value.IsMissing())
+            {
+                return string.Empty;
+            }
 
             return Uri.UnescapeDataString(value.Replace("+", "%20"));
         }

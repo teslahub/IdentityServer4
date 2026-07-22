@@ -1,4 +1,4 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
@@ -8,11 +8,18 @@ using System.Net.Http;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using FluentAssertions;
-using IdentityModel.Client;
 using IdentityServer.IntegrationTests.Common;
 using IdentityServer4.Models;
 using IdentityServer4.Test;
 using Xunit;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+using Duende.IdentityModel.Client;
+#else
+using IdentityModel;
+using IdentityModel.Client;
+#endif
 
 namespace IdentityServer.IntegrationTests.Endpoints.Revocation
 {
@@ -20,21 +27,21 @@ namespace IdentityServer.IntegrationTests.Endpoints.Revocation
     {
         private const string Category = "RevocationTests endpoint";
 
-        private string client_id = "client";
-        private string client_secret = "secret";
-        private string redirect_uri = "https://client/callback";
+        private readonly string client_id = "client";
+        private readonly string client_secret = "secret";
+        private readonly string redirect_uri = "https://client/callback";
 
-        private string scope_name = "api";
-        private string scope_secret = "api_secret";
+        private readonly string scope_name = "api";
+        private readonly string scope_secret = "api_secret";
 
-        private IdentityServerPipeline _mockPipeline = new IdentityServerPipeline();
+        private readonly IdentityServerPipeline _mockPipeline = new();
 
         public RevocationTests()
         {
             _mockPipeline.Clients.Add(new Client
             {
                 ClientId = client_id,
-                ClientSecrets = new List<Secret> { new Secret(client_secret.Sha256()) },
+                ClientSecrets = new List<Secret> { new(client_secret.Sha256()) },
                 AllowedGrantTypes = GrantTypes.Code,
                 RequireConsent = false,
                 RequirePkce = false,
@@ -73,9 +80,9 @@ namespace IdentityServer.IntegrationTests.Endpoints.Revocation
                 Username = "bob",
                 Claims = new Claim[]
                 {
-                    new Claim("name", "Bob Loblaw"),
-                    new Claim("email", "bob@loblaw.com"),
-                    new Claim("role", "Attorney")
+                    new("name", "Bob Loblaw"),
+                    new("email", "bob@loblaw.com"),
+                    new("role", "Attorney")
                 }
             });
 
@@ -84,18 +91,16 @@ namespace IdentityServer.IntegrationTests.Endpoints.Revocation
             });
 
             _mockPipeline.ApiResources.AddRange(new ApiResource[] {
-                new ApiResource
-                {
+                new() {
                     Name = "api",
-                    ApiSecrets = new List<Secret> { new Secret(scope_secret.Sha256()) },
+                    ApiSecrets = new List<Secret> { new(scope_secret.Sha256()) },
                     Scopes = { scope_name }
                 }
             });
 
             _mockPipeline.ApiScopes.AddRange(new ApiScope[]
             {
-                new ApiScope
-                {
+                new() {
                     Name = scope_name
                 }
             });
@@ -175,7 +180,7 @@ namespace IdentityServer.IntegrationTests.Endpoints.Revocation
                 ClientSecret = scope_secret,
 
                 Token = token,
-                TokenTypeHint = IdentityModel.OidcConstants.TokenTypes.AccessToken
+                TokenTypeHint = OidcConstants.TokenTypes.AccessToken
             });
 
             return response.IsError == false && response.IsActive;

@@ -2,14 +2,12 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using FluentAssertions;
-using IdentityModel;
 using IdentityServer.IntegrationTests.Common;
 using IdentityServer4;
 using IdentityServer4.Models;
@@ -17,14 +15,20 @@ using IdentityServer4.Test;
 using Microsoft.AspNetCore.Authentication;
 using Xunit;
 
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
+
 namespace IdentityServer.IntegrationTests.Pipeline
 {
     public class FederatedSignoutTests
     {
         private const string Category = "Federated Signout";
 
-        private IdentityServerPipeline _pipeline = new IdentityServerPipeline();
-        private ClaimsPrincipal _user;
+        private readonly IdentityServerPipeline _pipeline = new();
+        private readonly ClaimsPrincipal _user;
 
         public FederatedSignoutTests()
         {
@@ -57,9 +61,9 @@ namespace IdentityServer.IntegrationTests.Pipeline
                 Username = "bob",
                 Claims = new Claim[]
                {
-                    new Claim("name", "Bob Loblaw"),
-                    new Claim("email", "bob@loblaw.com"),
-                    new Claim("role", "Attorney")
+                    new("name", "Bob Loblaw"),
+                    new("email", "bob@loblaw.com"),
+                    new("role", "Attorney")
                }
             });
 
@@ -118,7 +122,7 @@ namespace IdentityServer.IntegrationTests.Pipeline
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             response.Content.Headers.ContentType.Should().BeNull();
             var html = await response.Content.ReadAsStringAsync();
-            html.Should().Be(String.Empty);
+            html.Should().Be(string.Empty);
         }
 
         [Fact]
@@ -129,7 +133,7 @@ namespace IdentityServer.IntegrationTests.Pipeline
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             response.Content.Headers.ContentType.Should().BeNull();
             var html = await response.Content.ReadAsStringAsync();
-            html.Should().Be(String.Empty);
+            html.Should().Be(string.Empty);
         }
 
         [Fact]
@@ -155,7 +159,7 @@ namespace IdentityServer.IntegrationTests.Pipeline
             response.StatusCode.Should().Be(HttpStatusCode.OK);
             response.Content.Headers.ContentType.Should().BeNull();
             var html = await response.Content.ReadAsStringAsync();
-            html.Should().Be(String.Empty);
+            html.Should().Be(string.Empty);
         }
 
         [Fact]
@@ -184,7 +188,7 @@ namespace IdentityServer.IntegrationTests.Pipeline
             response.StatusCode.Should().Be(HttpStatusCode.Redirect);
             response.Content.Headers.ContentType.Should().BeNull();
             var html = await response.Content.ReadAsStringAsync();
-            html.Should().Be(String.Empty);
+            html.Should().Be(string.Empty);
         }
     }
 }

@@ -1,19 +1,24 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
 using IdentityServer4.Extensions;
 using IdentityServer4.Models;
 using IdentityServer4.Services;
 using IdentityServer4.Stores;
 using IdentityServer4.Validation;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Security.Claims;
-using System.Threading.Tasks;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.ResponseHandling
 {
@@ -74,8 +79,10 @@ namespace IdentityServer4.ResponseHandling
                 validationResult.Subject,
                 validationResult.TokenValidationResult.Client,
                 IdentityServerConstants.ProfileDataCallers.UserInfoEndpoint,
-                requestedClaimTypes);
-            context.RequestedResources = validatedResources;
+                requestedClaimTypes)
+            {
+                RequestedResources = validatedResources
+            };
 
             await Profile.GetProfileDataAsync(context);
             var profileClaims = context.IssuedClaims;
@@ -124,10 +131,10 @@ namespace IdentityServer4.ResponseHandling
 
             // if we ever parameterize identity scopes, then we would need to invoke the resource validator's parse API here
             var identityResources = await Resources.FindEnabledIdentityResourcesByScopeAsync(scopes);
-            
+
             var resources = new Resources(identityResources, Enumerable.Empty<ApiResource>(), Enumerable.Empty<ApiScope>());
             var result = new ResourceValidationResult(resources);
-            
+
             return result;
         }
 

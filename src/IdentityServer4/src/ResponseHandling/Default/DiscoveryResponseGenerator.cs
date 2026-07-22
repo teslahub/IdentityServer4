@@ -1,13 +1,11 @@
 ﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
-using IdentityModel;
 using IdentityServer4.Configuration;
 using IdentityServer4.Extensions;
 using IdentityServer4.Services;
@@ -15,6 +13,13 @@ using IdentityServer4.Stores;
 using IdentityServer4.Validation;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
+using IdentityServer4.Internal;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.ResponseHandling
 {
@@ -263,7 +268,7 @@ namespace IdentityServer4.ResponseHandling
                     OidcConstants.GrantTypes.Implicit
                 };
 
-                if (!(ResourceOwnerValidator is NotSupportedResourceOwnerPasswordValidator))
+                if (ResourceOwnerValidator is not NotSupportedResourceOwnerPasswordValidator)
                 {
                     standardGrantTypes.Add(OidcConstants.GrantTypes.Password);
                 }
@@ -361,6 +366,8 @@ namespace IdentityServer4.ResponseHandling
             return entries;
         }
 
+        private static string Base64UrlEncode(byte[] arg) => Base64UrlHelper.EncodeToString(arg);
+
         /// <summary>
         /// Creates the JWK document.
         /// </summary>
@@ -373,13 +380,13 @@ namespace IdentityServer4.ResponseHandling
                 if (key.Key is X509SecurityKey x509Key)
                 {
                     var cert64 = Convert.ToBase64String(x509Key.Certificate.RawData);
-                    var thumbprint = Base64Url.Encode(x509Key.Certificate.GetCertHash());
+                    var thumbprint = Base64UrlEncode(x509Key.Certificate.GetCertHash());
 
                     if (x509Key.PublicKey is RSA rsa)
                     {
                         var parameters = rsa.ExportParameters(false);
-                        var exponent = Base64Url.Encode(parameters.Exponent);
-                        var modulus = Base64Url.Encode(parameters.Modulus);
+                        var exponent = Base64UrlEncode(parameters.Exponent);
+                        var modulus = Base64UrlEncode(parameters.Modulus);
 
                         var rsaJsonWebKey = new Models.JsonWebKey
                         {
@@ -397,8 +404,8 @@ namespace IdentityServer4.ResponseHandling
                     else if (x509Key.PublicKey is ECDsa ecdsa)
                     {
                         var parameters = ecdsa.ExportParameters(false);
-                        var x = Base64Url.Encode(parameters.Q.X);
-                        var y = Base64Url.Encode(parameters.Q.Y);
+                        var x = Base64UrlEncode(parameters.Q.X);
+                        var y = Base64UrlEncode(parameters.Q.Y);
 
                         var ecdsaJsonWebKey = new Models.JsonWebKey
                         {
@@ -422,8 +429,8 @@ namespace IdentityServer4.ResponseHandling
                 else if (key.Key is RsaSecurityKey rsaKey)
                 {
                     var parameters = rsaKey.Rsa?.ExportParameters(false) ?? rsaKey.Parameters;
-                    var exponent = Base64Url.Encode(parameters.Exponent);
-                    var modulus = Base64Url.Encode(parameters.Modulus);
+                    var exponent = Base64UrlEncode(parameters.Exponent);
+                    var modulus = Base64UrlEncode(parameters.Modulus);
 
                     var webKey = new Models.JsonWebKey
                     {
@@ -440,8 +447,8 @@ namespace IdentityServer4.ResponseHandling
                 else if (key.Key is ECDsaSecurityKey ecdsaKey)
                 {
                     var parameters = ecdsaKey.ECDsa.ExportParameters(false);
-                    var x = Base64Url.Encode(parameters.Q.X);
-                    var y = Base64Url.Encode(parameters.Q.Y);
+                    var x = Base64UrlEncode(parameters.Q.X);
+                    var y = Base64UrlEncode(parameters.Q.Y);
 
                     var ecdsaJsonWebKey = new Models.JsonWebKey
                     {

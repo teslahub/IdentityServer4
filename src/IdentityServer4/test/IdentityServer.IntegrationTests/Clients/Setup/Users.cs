@@ -4,9 +4,14 @@
 
 using System.Collections.Generic;
 using System.Security.Claims;
-using IdentityModel;
 using IdentityServer4;
 using IdentityServer4.Test;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer.IntegrationTests.Clients.Setup
 {
@@ -16,46 +21,46 @@ namespace IdentityServer.IntegrationTests.Clients.Setup
         {
             var users = new List<TestUser>
             {
-                new TestUser{SubjectId = "818727", Username = "alice", Password = "alice", 
+                new() {SubjectId = "818727", Username = "alice", Password = "alice",
                     Claims = new Claim[]
                     {
-                        new Claim(JwtClaimTypes.Name, "Alice Smith"),
-                        new Claim(JwtClaimTypes.GivenName, "Alice"),
-                        new Claim(JwtClaimTypes.FamilyName, "Smith"),
-                        new Claim(JwtClaimTypes.Email, "AliceSmith@email.com"),
-                        new Claim(JwtClaimTypes.EmailVerified, "true", ClaimValueTypes.Boolean),
-                        new Claim(JwtClaimTypes.Role, "Admin"),
-                        new Claim(JwtClaimTypes.Role, "Geek"),
-                        new Claim(JwtClaimTypes.WebSite, "http://alice.com"),
-                        new Claim(JwtClaimTypes.Address, @"{ 'street_address': 'One Hacker Way', 'locality': 'Heidelberg', 'postal_code': 69118, 'country': 'Germany' }", IdentityServerConstants.ClaimValueTypes.Json)
+                        new(JwtClaimTypes.Name, "Alice Smith"),
+                        new(JwtClaimTypes.GivenName, "Alice"),
+                        new(JwtClaimTypes.FamilyName, "Smith"),
+                        new(JwtClaimTypes.Email, "AliceSmith@email.com"),
+                        new(JwtClaimTypes.EmailVerified, "true", ClaimValueTypes.Boolean),
+                        new(JwtClaimTypes.Role, "Admin"),
+                        new(JwtClaimTypes.Role, "Geek"),
+                        new(JwtClaimTypes.WebSite, "http://alice.com"),
+                        new(JwtClaimTypes.Address, @"{ 'street_address': 'One Hacker Way', 'locality': 'Heidelberg', 'postal_code': 69118, 'country': 'Germany' }", IdentityServerConstants.ClaimValueTypes.Json)
                     }
                 },
-                new TestUser{SubjectId = "88421113", Username = "bob", Password = "bob", 
+                new() {SubjectId = "88421113", Username = "bob", Password = "bob",
                     Claims = new Claim[]
                     {
-                        new Claim(JwtClaimTypes.Name, "Bob Smith"),
-                        new Claim(JwtClaimTypes.GivenName, "Bob"),
-                        new Claim(JwtClaimTypes.FamilyName, "Smith"),
-                        new Claim(JwtClaimTypes.Email, "BobSmith@email.com"),
-                        new Claim(JwtClaimTypes.EmailVerified, "true", ClaimValueTypes.Boolean),
-                        new Claim(JwtClaimTypes.Role, "Developer"),
-                        new Claim(JwtClaimTypes.Role, "Geek"),
-                        new Claim(JwtClaimTypes.WebSite, "http://bob.com"),
-                        new Claim(JwtClaimTypes.Address, @"{ 'street_address': 'One Hacker Way', 'locality': 'Heidelberg', 'postal_code': 69118, 'country': 'Germany' }", IdentityServerConstants.ClaimValueTypes.Json)
+                        new(JwtClaimTypes.Name, "Bob Smith"),
+                        new(JwtClaimTypes.GivenName, "Bob"),
+                        new(JwtClaimTypes.FamilyName, "Smith"),
+                        new(JwtClaimTypes.Email, "BobSmith@email.com"),
+                        new(JwtClaimTypes.EmailVerified, "true", ClaimValueTypes.Boolean),
+                        new(JwtClaimTypes.Role, "Developer"),
+                        new(JwtClaimTypes.Role, "Geek"),
+                        new(JwtClaimTypes.WebSite, "http://bob.com"),
+                        new(JwtClaimTypes.Address, @"{ 'street_address': 'One Hacker Way', 'locality': 'Heidelberg', 'postal_code': 69118, 'country': 'Germany' }", IdentityServerConstants.ClaimValueTypes.Json)
                     }
                 },
-                new TestUser{SubjectId = "88421113", Username = "bob_no_password", 
+                new() {SubjectId = "88421113", Username = "bob_no_password",
                     Claims = new Claim[]
                     {
-                        new Claim(JwtClaimTypes.Name, "Bob Smith"),
-                        new Claim(JwtClaimTypes.GivenName, "Bob"),
-                        new Claim(JwtClaimTypes.FamilyName, "Smith"),
-                        new Claim(JwtClaimTypes.Email, "BobSmith@email.com"),
-                        new Claim(JwtClaimTypes.EmailVerified, "true", ClaimValueTypes.Boolean),
-                        new Claim(JwtClaimTypes.Role, "Developer"),
-                        new Claim(JwtClaimTypes.Role, "Geek"),
-                        new Claim(JwtClaimTypes.WebSite, "http://bob.com"),
-                        new Claim(JwtClaimTypes.Address, @"{ 'street_address': 'One Hacker Way', 'locality': 'Heidelberg', 'postal_code': 69118, 'country': 'Germany' }", IdentityServerConstants.ClaimValueTypes.Json)
+                        new(JwtClaimTypes.Name, "Bob Smith"),
+                        new(JwtClaimTypes.GivenName, "Bob"),
+                        new(JwtClaimTypes.FamilyName, "Smith"),
+                        new(JwtClaimTypes.Email, "BobSmith@email.com"),
+                        new(JwtClaimTypes.EmailVerified, "true", ClaimValueTypes.Boolean),
+                        new(JwtClaimTypes.Role, "Developer"),
+                        new(JwtClaimTypes.Role, "Geek"),
+                        new(JwtClaimTypes.WebSite, "http://bob.com"),
+                        new(JwtClaimTypes.Address, @"{ 'street_address': 'One Hacker Way', 'locality': 'Heidelberg', 'postal_code': 69118, 'country': 'Germany' }", IdentityServerConstants.ClaimValueTypes.Json)
                     }
                 }
             };

@@ -8,21 +8,26 @@ using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using FluentAssertions;
-using IdentityModel;
 using IdentityServer.UnitTests.Common;
 using IdentityServer4.Configuration;
 using IdentityServer4.Models;
 using IdentityServer4.Validation;
 using Xunit;
 
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
+
 namespace IdentityServer.UnitTests.ResponseHandling.AuthorizeInteractionResponseGenerator
 {
     public class AuthorizeInteractionResponseGeneratorTests_Consent
     {
-        private IdentityServer4.ResponseHandling.AuthorizeInteractionResponseGenerator _subject;
-        private IdentityServerOptions _options = new IdentityServerOptions();
-        private MockConsentService _mockConsent = new MockConsentService();
-        private MockProfileService _fakeUserService = new MockProfileService();
+        private readonly IdentityServer4.ResponseHandling.AuthorizeInteractionResponseGenerator _subject;
+        private readonly IdentityServerOptions _options = new();
+        private readonly MockConsentService _mockConsent = new();
+        private readonly MockProfileService _fakeUserService = new();
 
         private void RequiresConsent(bool value)
         {
@@ -57,8 +62,7 @@ namespace IdentityServer.UnitTests.ResponseHandling.AuthorizeInteractionResponse
         {
             return new ApiResource[]
             {
-                new ApiResource
-                {
+                new() {
                     Name = "api",
                     Scopes = { "read", "write", "forbidden" }
                 }
@@ -69,20 +73,17 @@ namespace IdentityServer.UnitTests.ResponseHandling.AuthorizeInteractionResponse
         {
             return new ApiScope[]
             {
-                new ApiScope
-                {
+                new() {
                     Name = "read",
                     DisplayName = "Read data",
                     Emphasize = false
                 },
-                new ApiScope
-                {
+                new() {
                     Name = "write",
                     DisplayName = "Write data",
                     Emphasize = true
                 },
-                new ApiScope
-                {
+                new() {
                     Name = "forbidden",
                     DisplayName = "Forbidden scope",
                     Emphasize = true

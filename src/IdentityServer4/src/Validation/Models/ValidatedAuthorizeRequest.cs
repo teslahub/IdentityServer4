@@ -2,9 +2,14 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
 using System.Collections.Generic;
 using System.Linq;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Validation
 {
@@ -181,18 +186,18 @@ namespace IdentityServer4.Validation
         /// The request object
         /// </value>
         public string RequestObject { get; set; }
-        
+
         /// <summary>
         /// Gets a value indicating whether an access token was requested.
         /// </summary>
         /// <value>
         /// <c>true</c> if an access token was requested; otherwise, <c>false</c>.
         /// </value>
-        public bool AccessTokenRequested => ResponseType == OidcConstants.ResponseTypes.IdTokenToken ||
-                                            ResponseType == OidcConstants.ResponseTypes.Code ||
-                                            ResponseType == OidcConstants.ResponseTypes.CodeIdToken ||
-                                            ResponseType == OidcConstants.ResponseTypes.CodeToken ||
-                                            ResponseType == OidcConstants.ResponseTypes.CodeIdTokenToken;
+        public bool AccessTokenRequested => ResponseType is OidcConstants.ResponseTypes.IdTokenToken or
+                                            OidcConstants.ResponseTypes.Code or
+                                            OidcConstants.ResponseTypes.CodeIdToken or
+                                            OidcConstants.ResponseTypes.CodeToken or
+                                            OidcConstants.ResponseTypes.CodeIdTokenToken;
 
 
 

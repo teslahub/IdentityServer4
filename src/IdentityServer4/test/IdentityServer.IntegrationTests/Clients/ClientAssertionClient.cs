@@ -2,14 +2,6 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using FluentAssertions;
-using IdentityModel;
-using IdentityModel.Client;
-using IdentityServer.IntegrationTests.Clients.Setup;
-using IdentityServer.IntegrationTests.Common;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.IdentityModel.Tokens;
 using System;
 using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
@@ -17,7 +9,21 @@ using System.Linq;
 using System.Net.Http;
 using System.Security.Claims;
 using System.Threading.Tasks;
+using FluentAssertions;
+using IdentityServer.IntegrationTests.Clients.Setup;
+using IdentityServer.IntegrationTests.Common;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.IdentityModel.Tokens;
 using Xunit;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+using Duende.IdentityModel.Client;
+#else
+using IdentityModel;
+using IdentityModel.Client;
+#endif
 
 namespace IdentityServer.IntegrationTests.Clients
 {
@@ -235,9 +241,9 @@ namespace IdentityServer.IntegrationTests.Clients
                     TokenEndpoint,
                     new List<Claim>()
                     {
-                        new Claim("jti", Guid.NewGuid().ToString()),
-                        new Claim(JwtClaimTypes.Subject, clientId),
-                        new Claim(JwtClaimTypes.IssuedAt, new DateTimeOffset(now).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
+                        new("jti", Guid.NewGuid().ToString()),
+                        new(JwtClaimTypes.Subject, clientId),
+                        new(JwtClaimTypes.IssuedAt, new DateTimeOffset(now).ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64)
                     },
                     now,
                     now.AddMinutes(1),

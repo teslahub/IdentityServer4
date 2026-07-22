@@ -9,8 +9,6 @@ using System.Net.Http;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using FluentAssertions;
-using IdentityModel;
-using IdentityModel.Client;
 using IdentityServer.IntegrationTests.Common;
 using IdentityServer4;
 using IdentityServer4.Models;
@@ -20,15 +18,25 @@ using IdentityServer4.Test;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+using Duende.IdentityModel.Client;
+using IdentityModelClient = Duende.IdentityModel.Client;
+#else
+using IdentityModel;
+using IdentityModel.Client;
+using IdentityModelClient = IdentityModel.Client;
+#endif
+
 namespace IdentityServer.IntegrationTests.Endpoints.Authorize
 {
     public class AuthorizeTests
     {
         private const string Category = "Authorize endpoint";
 
-        private IdentityServerPipeline _mockPipeline = new IdentityServerPipeline();
+        private readonly IdentityServerPipeline _mockPipeline = new();
 
-        private Client _client1;
+        private readonly Client _client1;
 
         public AuthorizeTests()
         {
@@ -38,35 +46,32 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
                     ClientId = "client1",
                     AllowedGrantTypes = GrantTypes.Implicit,
                     RequireConsent = false,
-                    
+
                     AllowedScopes = new List<string> { "openid", "profile" },
                     RedirectUris = new List<string> { "https://client1/callback" },
                     AllowAccessTokensViaBrowser = true
                 },
-                new Client
-                {
+                new() {
                     ClientId = "client2",
                     AllowedGrantTypes = GrantTypes.Implicit,
                     RequireConsent = true,
-                    
+
                     AllowedScopes = new List<string> { "openid", "profile", "api1", "api2" },
                     RedirectUris = new List<string> { "https://client2/callback" },
                     AllowAccessTokensViaBrowser = true
                 },
-                new Client
-                {
+                new() {
                     ClientId = "client3",
                     AllowedGrantTypes = GrantTypes.Implicit,
                     RequireConsent = false,
-                    
+
                     AllowedScopes = new List<string> { "openid", "profile", "api1", "api2" },
                     RedirectUris = new List<string> { "https://client3/callback" },
                     AllowAccessTokensViaBrowser = true,
                     EnableLocalLogin = false,
                     IdentityProviderRestrictions = new List<string> { "google" }
                 },
-                new Client
-                {
+                new() {
                     ClientId = "client4",
                     AllowedGrantTypes = GrantTypes.Code,
                     RequireClientSecret = false,
@@ -84,9 +89,9 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
                 Username = "bob",
                 Claims = new Claim[]
                 {
-                    new Claim("name", "Bob Loblaw"),
-                    new Claim("email", "bob@loblaw.com"),
-                    new Claim("role", "Attorney")
+                    new("name", "Bob Loblaw"),
+                    new("email", "bob@loblaw.com"),
+                    new("role", "Attorney")
                 }
             });
 
@@ -96,19 +101,16 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
                 new IdentityResources.Email()
             });
             _mockPipeline.ApiResources.AddRange(new ApiResource[] {
-                new ApiResource
-                {
+                new() {
                     Name = "api",
                     Scopes = { "api1", "api2" }
                 }
             });
             _mockPipeline.ApiScopes.AddRange(new ApiScope[] {
-                new ApiScope
-                {
+                new() {
                     Name = "api1"
                 },
-                new ApiScope
-                {
+                new() {
                     Name = "api2"
                 }
             });
@@ -234,7 +236,7 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
             response.StatusCode.Should().Be(HttpStatusCode.Redirect);
             response.Headers.Location.ToString().Should().StartWith("https://client1/callback");
 
-            var authorization = new IdentityModel.Client.AuthorizeResponse(response.Headers.Location.ToString());
+            var authorization = new IdentityModelClient.AuthorizeResponse(response.Headers.Location.ToString());
             authorization.IsError.Should().BeFalse();
             authorization.IdentityToken.Should().NotBeNull();
             authorization.State.Should().Be("123_state");
@@ -260,7 +262,7 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
             response.StatusCode.Should().Be(HttpStatusCode.Redirect);
             response.Headers.Location.ToString().Should().StartWith("https://client1/callback");
 
-            var authorization = new IdentityModel.Client.AuthorizeResponse(response.Headers.Location.ToString());
+            var authorization = new IdentityModelClient.AuthorizeResponse(response.Headers.Location.ToString());
             authorization.IsError.Should().BeFalse();
             authorization.IdentityToken.Should().NotBeNull();
             authorization.State.Should().Be("123_state");
@@ -303,7 +305,7 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
             response.StatusCode.Should().Be(HttpStatusCode.Redirect);
             response.Headers.Location.ToString().Should().StartWith("https://client2/callback");
 
-            var authorization = new IdentityModel.Client.AuthorizeResponse(response.Headers.Location.ToString());
+            var authorization = new IdentityModelClient.AuthorizeResponse(response.Headers.Location.ToString());
             authorization.IsError.Should().BeFalse();
             authorization.IdentityToken.Should().NotBeNull();
             authorization.State.Should().Be("123_state");

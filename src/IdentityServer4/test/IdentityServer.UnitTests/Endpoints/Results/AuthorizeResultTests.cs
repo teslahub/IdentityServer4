@@ -1,4 +1,4 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
@@ -7,7 +7,6 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
-using IdentityModel;
 using IdentityServer.UnitTests.Common;
 using IdentityServer4.Configuration;
 using IdentityServer4.Endpoints.Results;
@@ -19,18 +18,24 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.WebUtilities;
 using Xunit;
 
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
+
 namespace IdentityServer.UnitTests.Endpoints.Results
 {
     public class AuthorizeResultTests
     {
-        private AuthorizeResult _subject;
+        private readonly AuthorizeResult _subject;
 
-        private AuthorizeResponse _response = new AuthorizeResponse();
-        private IdentityServerOptions _options = new IdentityServerOptions();
-        private MockUserSession _mockUserSession = new MockUserSession();
-        private MockMessageStore<IdentityServer4.Models.ErrorMessage> _mockErrorMessageStore = new MockMessageStore<IdentityServer4.Models.ErrorMessage>();
+        private readonly AuthorizeResponse _response = new();
+        private readonly IdentityServerOptions _options = new();
+        private readonly MockUserSession _mockUserSession = new();
+        private readonly MockMessageStore<IdentityServer4.Models.ErrorMessage> _mockErrorMessageStore = new();
 
-        private DefaultHttpContext _context = new DefaultHttpContext();
+        private readonly DefaultHttpContext _context = new();
 
         public AuthorizeResultTests()
         {
@@ -215,13 +220,11 @@ namespace IdentityServer.UnitTests.Endpoints.Results
             _context.Response.Headers["X-Content-Security-Policy"].First().Should().Contain("default-src 'none';");
             _context.Response.Headers["X-Content-Security-Policy"].First().Should().Contain("script-src 'sha256-orD0/VhH8hLqrLxKHD/HUEMdwqX6/0ve7c5hspX5VJ8='");
             _context.Response.Body.Seek(0, SeekOrigin.Begin);
-            using (var rdr = new StreamReader(_context.Response.Body))
-            {
-                var html = rdr.ReadToEnd();
-                html.Should().Contain("<base target='_self'/>");
-                html.Should().Contain("<form method='post' action='http://client/callback'>");
-                html.Should().Contain("<input type='hidden' name='state' value='state' />");
-            }
+            using var rdr = new StreamReader(_context.Response.Body);
+            var html = rdr.ReadToEnd();
+            html.Should().Contain("<base target='_self'/>");
+            html.Should().Contain("<form method='post' action='http://client/callback'>");
+            html.Should().Contain("<input type='hidden' name='state' value='state' />");
         }
 
         [Fact]

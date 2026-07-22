@@ -5,7 +5,6 @@
 using System;
 using System.Text.Encodings.Web;
 using System.Threading.Tasks;
-using IdentityModel;
 using IdentityServer4.Configuration;
 using IdentityServer4.Extensions;
 using IdentityServer4.Hosting;
@@ -16,6 +15,12 @@ using IdentityServer4.Stores;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using NetLah.Extensions.ClockProvider;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Endpoints.Results
 {
@@ -49,10 +54,10 @@ namespace IdentityServer4.Endpoints.Results
 
         private void Init(HttpContext context)
         {
-            _options = _options ?? context.RequestServices.GetRequiredService<IdentityServerOptions>();
-            _userSession = _userSession ?? context.RequestServices.GetRequiredService<IUserSession>();
-            _errorMessageStore = _errorMessageStore ?? context.RequestServices.GetRequiredService<IMessageStore<ErrorMessage>>();
-            _clock = _clock ?? context.RequestServices.GetRequiredService<IClockProvider>();
+            _options ??= context.RequestServices.GetRequiredService<IdentityServerOptions>();
+            _userSession ??= context.RequestServices.GetRequiredService<IUserSession>();
+            _errorMessageStore ??= context.RequestServices.GetRequiredService<IMessageStore<ErrorMessage>>();
+            _clock ??= context.RequestServices.GetRequiredService<IClockProvider>();
         }
 
         public async Task ExecuteAsync(HttpContext context)
@@ -74,11 +79,11 @@ namespace IdentityServer4.Endpoints.Results
             // these are the conditions where we can send a response 
             // back directly to the client, otherwise we're only showing the error UI
             var isSafeError =
-                Response.Error == OidcConstants.AuthorizeErrors.AccessDenied ||
-                Response.Error == OidcConstants.AuthorizeErrors.AccountSelectionRequired ||
-                Response.Error == OidcConstants.AuthorizeErrors.LoginRequired ||
-                Response.Error == OidcConstants.AuthorizeErrors.ConsentRequired ||
-                Response.Error == OidcConstants.AuthorizeErrors.InteractionRequired;
+                Response.Error is OidcConstants.AuthorizeErrors.AccessDenied or
+                OidcConstants.AuthorizeErrors.AccountSelectionRequired or
+                OidcConstants.AuthorizeErrors.LoginRequired or
+                OidcConstants.AuthorizeErrors.ConsentRequired or
+                OidcConstants.AuthorizeErrors.InteractionRequired;
 
             if (isSafeError)
             {
@@ -106,8 +111,8 @@ namespace IdentityServer4.Endpoints.Results
 
         private async Task RenderAuthorizeResponseAsync(HttpContext context)
         {
-            if (Response.Request.ResponseMode == OidcConstants.ResponseModes.Query ||
-                Response.Request.ResponseMode == OidcConstants.ResponseModes.Fragment)
+            if (Response.Request.ResponseMode is OidcConstants.ResponseModes.Query or
+                OidcConstants.ResponseModes.Fragment)
             {
                 context.Response.SetNoCache();
                 context.Response.Redirect(BuildRedirectUri());

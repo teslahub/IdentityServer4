@@ -1,19 +1,24 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
+using System;
+using System.Collections.Generic;
+using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
+using System.Threading.Tasks;
 using IdentityServer4.Configuration;
 using IdentityServer4.Extensions;
 using IdentityServer4.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
-using System;
-using System.Collections.Generic;
-using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
-using System.Threading.Tasks;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Validation
 {
@@ -28,7 +33,7 @@ namespace IdentityServer4.Validation
         /// <summary>
         /// JWT handler
         /// </summary>
-        protected JwtSecurityTokenHandler Handler = new JwtSecurityTokenHandler
+        protected JwtSecurityTokenHandler Handler = new()
         {
             MapInboundClaims = false
         };
@@ -87,8 +92,15 @@ namespace IdentityServer4.Validation
         /// <returns></returns>
         public virtual async Task<JwtRequestValidationResult> ValidateAsync(Client client, string jwtTokenString)
         {
-            if (client == null) throw new ArgumentNullException(nameof(client));
-            if (string.IsNullOrWhiteSpace(jwtTokenString)) throw new ArgumentNullException(nameof(jwtTokenString));
+            if (client == null)
+            {
+                throw new ArgumentNullException(nameof(client));
+            }
+
+            if (string.IsNullOrWhiteSpace(jwtTokenString))
+            {
+                throw new ArgumentNullException(nameof(jwtTokenString));
+            }
 
             var fail = new JwtRequestValidationResult { IsError = true };
 
@@ -180,7 +192,7 @@ namespace IdentityServer4.Validation
 
             Handler.ValidateToken(jwtTokenString, tokenValidationParameters, out var token);
 
-            return Task.FromResult((JwtSecurityToken) token);
+            return Task.FromResult((JwtSecurityToken)token);
         }
 
         /// <summary>

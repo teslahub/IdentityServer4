@@ -2,12 +2,17 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
-using IdentityServer4.Test;
 using System.Collections.Generic;
 using System.Security.Claims;
 using System.Text.Json;
 using IdentityServer4;
+using IdentityServer4.Test;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServerHost.Quickstart.UI
 {
@@ -24,11 +29,10 @@ namespace IdentityServerHost.Quickstart.UI
                     postal_code = 69118,
                     country = "Germany"
                 };
-                
+
                 return new List<TestUser>
                 {
-                    new TestUser
-                    {
+                    new() {
                         SubjectId = "818727",
                         Username = "alice",
                         Password = "alice",
@@ -43,8 +47,7 @@ namespace IdentityServerHost.Quickstart.UI
                             new Claim(JwtClaimTypes.Address, JsonSerializer.Serialize(address), IdentityServerConstants.ClaimValueTypes.Json)
                         }
                     },
-                    new TestUser
-                    {
+                    new() {
                         SubjectId = "88421113",
                         Username = "bob",
                         Password = "bob",

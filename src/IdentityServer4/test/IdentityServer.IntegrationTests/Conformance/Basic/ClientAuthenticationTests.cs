@@ -1,4 +1,4 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
@@ -8,19 +8,24 @@ using System.Net.Http;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using FluentAssertions;
-using IdentityModel.Client;
 using IdentityServer.IntegrationTests.Common;
 using IdentityServer4.Models;
 using IdentityServer4.Test;
 using Xunit;
 
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel.Client;
+#else
+using IdentityModel.Client;
+#endif
+
 namespace IdentityServer.IntegrationTests.Conformance.Basic
 {
-    public class ClientAuthenticationTests 
+    public class ClientAuthenticationTests
     {
         private const string Category = "Conformance.Basic.ClientAuthenticationTests";
 
-        private IdentityServerPipeline _pipeline = new IdentityServerPipeline();
+        private readonly IdentityServerPipeline _pipeline = new();
 
         public ClientAuthenticationTests()
         {
@@ -31,7 +36,7 @@ namespace IdentityServer.IntegrationTests.Conformance.Basic
                 ClientId = "code_pipeline.Client",
                 ClientSecrets = new List<Secret>
                 {
-                    new Secret("secret".Sha512())
+                    new("secret".Sha512())
                 },
 
                 AllowedGrantTypes = GrantTypes.Code,
@@ -52,9 +57,9 @@ namespace IdentityServer.IntegrationTests.Conformance.Basic
                 Username = "bob",
                 Claims = new Claim[]
                    {
-                        new Claim("name", "Bob Loblaw"),
-                        new Claim("email", "bob@loblaw.com"),
-                        new Claim("role", "Attorney")
+                        new("name", "Bob Loblaw"),
+                        new("email", "bob@loblaw.com"),
+                        new("role", "Attorney")
                    }
             });
 

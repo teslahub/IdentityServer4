@@ -2,6 +2,9 @@ $ErrorActionPreference = "Stop";
 
 New-Item -ItemType Directory -Force -Path ./nuget
 
+Write-Host "Explicit shutdown dotnet build-server to avoid cache issues"
+dotnet build-server shutdown
+
 dotnet tool restore
 
 $version = dotnet minver || throw 'dotnet minver'

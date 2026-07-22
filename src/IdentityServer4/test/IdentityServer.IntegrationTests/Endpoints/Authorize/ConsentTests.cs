@@ -8,7 +8,6 @@ using System.Net;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using FluentAssertions;
-using IdentityModel.Client;
 using IdentityServer.IntegrationTests.Common;
 using IdentityServer4.Models;
 using IdentityServer4.Stores;
@@ -17,19 +16,26 @@ using IdentityServer4.Test;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel.Client;
+using IdentityModelClient = Duende.IdentityModel.Client;
+#else
+using IdentityModel.Client;
+using IdentityModelClient = IdentityModel.Client;
+#endif
+
 namespace IdentityServer.IntegrationTests.Endpoints.Authorize
 {
     public class ConsentTests
     {
         private const string Category = "Authorize and consent tests";
 
-        private IdentityServerPipeline _mockPipeline = new IdentityServerPipeline();
+        private readonly IdentityServerPipeline _mockPipeline = new();
 
         public ConsentTests()
         {
             _mockPipeline.Clients.AddRange(new Client[] {
-                new Client
-                {
+                new() {
                     ClientId = "client1",
                     AllowedGrantTypes = GrantTypes.Implicit,
                     RequireConsent = false,
@@ -37,8 +43,7 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
                     RedirectUris = new List<string> { "https://client1/callback" },
                     AllowAccessTokensViaBrowser = true
                 },
-                new Client
-                {
+                new() {
                     ClientId = "client2",
                     AllowedGrantTypes = GrantTypes.Implicit,
                     RequireConsent = true,
@@ -46,8 +51,7 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
                     RedirectUris = new List<string> { "https://client2/callback" },
                     AllowAccessTokensViaBrowser = true
                 },
-                new Client
-                {
+                new() {
                     ClientId = "client3",
                     AllowedGrantTypes = GrantTypes.Implicit,
                     RequireConsent = false,
@@ -64,9 +68,9 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
                 Username = "bob",
                 Claims = new Claim[]
                 {
-                    new Claim("name", "Bob Loblaw"),
-                    new Claim("email", "bob@loblaw.com"),
-                    new Claim("role", "Attorney")
+                    new("name", "Bob Loblaw"),
+                    new("email", "bob@loblaw.com"),
+                    new("role", "Attorney")
                 }
             });
 
@@ -76,8 +80,7 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
                 new IdentityResources.Email()
             });
             _mockPipeline.ApiResources.AddRange(new ApiResource[] {
-                new ApiResource
-                {
+                new() {
                     Name = "api",
                     Scopes = { "api1", "api2" }
                 }
@@ -85,12 +88,10 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
 
             _mockPipeline.ApiScopes.AddRange(new ApiScope[]
             {
-                new ApiScope
-                {
+                new() {
                     Name = "api1"
                 },
-                new ApiScope
-                {
+                new() {
                     Name = "api2"
                 }
             });
@@ -199,7 +200,7 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
             response.StatusCode.Should().Be(HttpStatusCode.Redirect);
             response.Headers.Location.ToString().Should().StartWith("https://client2/callback");
 
-            var authorization = new IdentityModel.Client.AuthorizeResponse(response.Headers.Location.ToString());
+            var authorization = new IdentityModelClient.AuthorizeResponse(response.Headers.Location.ToString());
             authorization.IsError.Should().BeFalse();
             authorization.IdentityToken.Should().NotBeNull();
             authorization.State.Should().Be("123_state");
@@ -267,7 +268,7 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
             response.StatusCode.Should().Be(HttpStatusCode.Redirect);
             response.Headers.Location.ToString().Should().StartWith("https://client2/callback");
 
-            var authorization = new IdentityModel.Client.AuthorizeResponse(response.Headers.Location.ToString());
+            var authorization = new IdentityModelClient.AuthorizeResponse(response.Headers.Location.ToString());
             authorization.IsError.Should().BeTrue();
             authorization.Error.Should().Be("access_denied");
             authorization.State.Should().Be("123_state");

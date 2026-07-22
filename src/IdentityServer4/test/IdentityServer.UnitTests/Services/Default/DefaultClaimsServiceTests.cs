@@ -6,7 +6,6 @@ using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using FluentAssertions;
-using IdentityModel;
 using IdentityServer.UnitTests.Common;
 using IdentityServer4;
 using IdentityServer4.Configuration;
@@ -15,19 +14,25 @@ using IdentityServer4.Services;
 using IdentityServer4.Validation;
 using Xunit;
 
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
+
 namespace IdentityServer.UnitTests.Services.Default
 {
     public class DefaultClaimsServiceTests
     {
-        private DefaultClaimsService _subject;
-        private MockProfileService _mockMockProfileService = new MockProfileService();
+        private readonly DefaultClaimsService _subject;
+        private readonly MockProfileService _mockMockProfileService = new();
 
-        private ClaimsPrincipal _user;
-        private Client _client;
-        private ValidatedRequest _validatedRequest;
-        private Resources _resources = new Resources();
+        private readonly ClaimsPrincipal _user;
+        private readonly Client _client;
+        private readonly ValidatedRequest _validatedRequest;
+        private readonly Resources _resources = new();
 
-        public ResourceValidationResult ResourceValidationResult => new ResourceValidationResult(_resources);
+        public ResourceValidationResult ResourceValidationResult => new(_resources);
 
         public DefaultClaimsServiceTests()
         {
@@ -54,8 +59,10 @@ namespace IdentityServer.UnitTests.Services.Default
 
             _subject = new DefaultClaimsService(_mockMockProfileService, TestLogger.Create<DefaultClaimsService>());
 
-            _validatedRequest = new ValidatedRequest();
-            _validatedRequest.Options = new IdentityServerOptions();
+            _validatedRequest = new ValidatedRequest
+            {
+                Options = new IdentityServerOptions()
+            };
             _validatedRequest.SetClient(_client);
         }
 
@@ -178,7 +185,7 @@ namespace IdentityServer.UnitTests.Services.Default
             scopes.Count().Should().Be(4);
             scopes.ToArray().Should().BeEquivalentTo(new string[] { "api1", "api2", "id1", "id2" });
         }
-        
+
         [Fact]
         public async Task GetAccessTokenClaimsAsync_should_contain_parameterized_scope_values()
         {
@@ -206,7 +213,7 @@ namespace IdentityServer.UnitTests.Services.Default
             var scopes = claims.Where(x => x.Type == JwtClaimTypes.Scope).Select(x => x.Value);
             scopes.Count().Should().Be(0);
         }
-        
+
         [Fact]
         public async Task GetAccessTokenClaimsAsync_should_only_consider_parsed_scope_values_and_not_ApiScope()
         {
@@ -245,7 +252,7 @@ namespace IdentityServer.UnitTests.Services.Default
             scopes.Count().Should().Be(1);
             scopes.ToArray().Should().BeEquivalentTo(new string[] { "resource" });
         }
-        
+
         [Fact]
         public async Task GetAccessTokenClaimsAsync_should_contain_offline_scope()
         {
@@ -351,7 +358,7 @@ namespace IdentityServer.UnitTests.Services.Default
                 new ApiResource("api")
                 {
                     UserClaims = { "foo" },
-                    Scopes = { "api1" } 
+                    Scopes = { "api1" }
                 }
             );
             _resources.ApiScopes.Add(

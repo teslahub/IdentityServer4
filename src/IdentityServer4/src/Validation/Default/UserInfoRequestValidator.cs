@@ -2,13 +2,18 @@
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
 using IdentityServer4.Extensions;
 using IdentityServer4.Models;
 using IdentityServer4.Services;
 using Microsoft.Extensions.Logging;
 using System.Linq;
 using System.Threading.Tasks;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Validation
 {
@@ -29,7 +34,7 @@ namespace IdentityServer4.Validation
         /// <param name="profile">The profile service</param>
         /// <param name="logger">The logger.</param>
         public UserInfoRequestValidator(
-            ITokenValidator tokenValidator, 
+            ITokenValidator tokenValidator,
             IProfileService profile,
             ILogger<UserInfoRequestValidator> logger)
         {

@@ -1,13 +1,18 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
-using IdentityModel;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Security.Claims;
 using System.Security.Principal;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel;
+#else
+using IdentityModel;
+#endif
 
 namespace IdentityServer4.Extensions
 {
@@ -49,8 +54,11 @@ namespace IdentityServer4.Extensions
             var id = identity as ClaimsIdentity;
             var claim = id.FindFirst(JwtClaimTypes.AuthenticationTime);
 
-            if (claim == null) throw new InvalidOperationException("auth_time is missing.");
-           
+            if (claim == null)
+            {
+                throw new InvalidOperationException("auth_time is missing.");
+            }
+
             return long.Parse(claim.Value);
         }
 
@@ -77,7 +85,11 @@ namespace IdentityServer4.Extensions
             var id = identity as ClaimsIdentity;
             var claim = id.FindFirst(JwtClaimTypes.Subject);
 
-            if (claim == null) throw new InvalidOperationException("sub claim is missing");
+            if (claim == null)
+            {
+                throw new InvalidOperationException("sub claim is missing");
+            }
+
             return claim.Value;
         }
 
@@ -102,10 +114,16 @@ namespace IdentityServer4.Extensions
         public static string GetDisplayName(this ClaimsPrincipal principal)
         {
             var name = principal.Identity.Name;
-            if (name.IsPresent()) return name;
+            if (name.IsPresent())
+            {
+                return name;
+            }
 
             var sub = principal.FindFirst(JwtClaimTypes.Subject);
-            if (sub != null) return sub.Value;
+            if (sub != null)
+            {
+                return sub.Value;
+            }
 
             return string.Empty;
         }
@@ -123,7 +141,11 @@ namespace IdentityServer4.Extensions
             var id = identity as ClaimsIdentity;
             var claim = id.FindFirst(JwtClaimTypes.Name);
 
-            if (claim == null) throw new InvalidOperationException("name claim is missing");
+            if (claim == null)
+            {
+                throw new InvalidOperationException("name claim is missing");
+            }
+
             return claim.Value;
         }
 
@@ -161,7 +183,11 @@ namespace IdentityServer4.Extensions
             var id = identity as ClaimsIdentity;
             var claim = id.FindFirst(JwtClaimTypes.AuthenticationMethod);
 
-            if (claim == null) throw new InvalidOperationException("amr claim is missing");
+            if (claim == null)
+            {
+                throw new InvalidOperationException("amr claim is missing");
+            }
+
             return claim.Value;
         }
 
@@ -200,7 +226,11 @@ namespace IdentityServer4.Extensions
             var id = identity as ClaimsIdentity;
             var claim = id.FindFirst(JwtClaimTypes.IdentityProvider);
 
-            if (claim == null) throw new InvalidOperationException("idp claim is missing");
+            if (claim == null)
+            {
+                throw new InvalidOperationException("idp claim is missing");
+            }
+
             return claim.Value;
         }
 

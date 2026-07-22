@@ -1,4 +1,4 @@
-// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
+﻿// Copyright (c) Brock Allen & Dominick Baier. All rights reserved.
 // Licensed under the Apache License, Version 2.0. See LICENSE in the project root for license information.
 
 
@@ -12,6 +12,12 @@ using IdentityServer4;
 using IdentityServer4.Models;
 using IdentityServer4.Test;
 using Xunit;
+
+#if NET8_0_OR_GREATER
+using Duende.IdentityModel.Client;
+#else
+using IdentityModel.Client;
+#endif
 
 namespace IdentityServer.IntegrationTests.Endpoints.Authorize
 {
@@ -101,7 +107,7 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
 
             response.StatusCode.Should().Be(HttpStatusCode.Found);
             response.Headers.Location.AbsoluteUri.Should().StartWith("https://client1/callback");
-            var authorization = new IdentityModel.Client.AuthorizeResponse(response.Headers.Location.ToString());
+            var authorization = new AuthorizeResponse(response.Headers.Location.ToString());
             authorization.IdentityToken.Should().NotBeNull();
             authorization.AccessToken.Should().BeNull();
         }
@@ -120,7 +126,7 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
 
             response.StatusCode.Should().Be(HttpStatusCode.Found);
             response.Headers.Location.AbsoluteUri.Should().StartWith("https://client1/callback");
-            var authorization = new IdentityModel.Client.AuthorizeResponse(response.Headers.Location.ToString());
+            var authorization = new AuthorizeResponse(response.Headers.Location.ToString());
             authorization.IdentityToken.Should().NotBeNull();
             authorization.AccessToken.Should().NotBeNull();
         }
@@ -139,7 +145,7 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
 
             response.StatusCode.Should().Be(HttpStatusCode.Found);
             response.Headers.Location.AbsoluteUri.Should().StartWith("https://client2/callback");
-            var authorization = new IdentityModel.Client.AuthorizeResponse(response.Headers.Location.ToString());
+            var authorization = new AuthorizeResponse(response.Headers.Location.ToString());
             authorization.IdentityToken.Should().NotBeNull();
             authorization.AccessToken.Should().BeNull();
         }
@@ -172,7 +178,7 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
 
             response.StatusCode.Should().Be(HttpStatusCode.Found);
             response.Headers.Location.AbsoluteUri.Should().StartWith("https://client3/callback");
-            var authorization = new IdentityModel.Client.AuthorizeResponse(response.Headers.Location.ToString());
+            var authorization = new AuthorizeResponse(response.Headers.Location.ToString());
             authorization.IdentityToken.Should().NotBeNull();
             authorization.AccessToken.Should().BeNull();
             authorization.Code.Should().NotBeNull();
@@ -192,7 +198,7 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
 
             response.StatusCode.Should().Be(HttpStatusCode.Found);
             response.Headers.Location.AbsoluteUri.Should().StartWith("https://client3/callback");
-            var authorization = new IdentityModel.Client.AuthorizeResponse(response.Headers.Location.ToString());
+            var authorization = new AuthorizeResponse(response.Headers.Location.ToString());
             authorization.IdentityToken.Should().NotBeNull();
             authorization.AccessToken.Should().NotBeNull();
             authorization.Code.Should().NotBeNull();
@@ -213,7 +219,7 @@ namespace IdentityServer.IntegrationTests.Endpoints.Authorize
 
             response.StatusCode.Should().Be(HttpStatusCode.Found);
             response.Headers.Location.AbsoluteUri.Should().StartWith("https://client4/callback");
-            var authorization = new IdentityModel.Client.AuthorizeResponse(response.Headers.Location.ToString());
+            var authorization = new AuthorizeResponse(response.Headers.Location.ToString());
             authorization.IdentityToken.Should().NotBeNull();
             authorization.AccessToken.Should().BeNull();
             authorization.Code.Should().NotBeNull();

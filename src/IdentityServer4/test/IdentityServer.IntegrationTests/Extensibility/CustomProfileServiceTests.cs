@@ -1,15 +1,21 @@
-using FluentAssertions;
-using IdentityModel;
-using IdentityServer.IntegrationTests.Common;
-using IdentityServer4.Models;
-using IdentityServer4.Services;
-using Microsoft.Extensions.DependencyInjection;
-using System.Net;
+﻿using System.Net;
 using System.Security.Claims;
 using System.Text;
 using System.Threading.Tasks;
+using FluentAssertions;
+using IdentityServer.IntegrationTests.Common;
+using IdentityServer4.Internal;
+using IdentityServer4.Models;
+using IdentityServer4.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Testing.Dynamic;
 using Xunit;
+
+#if NET8_0_OR_GREATER
+using IdentityModelClient = Duende.IdentityModel.Client;
+#else
+using IdentityModelClient = IdentityModel.Client;
+#endif
 
 namespace IdentityServer.IntegrationTests.Extensibility
 {
@@ -17,7 +23,7 @@ namespace IdentityServer.IntegrationTests.Extensibility
     {
         private const string Category = "Authorize endpoint";
 
-        private readonly IdentityServerPipeline _mockPipeline = new IdentityServerPipeline();
+        private readonly IdentityServerPipeline _mockPipeline = new();
 
         public CustomProfileServiceTests()
         {
@@ -67,12 +73,12 @@ namespace IdentityServer.IntegrationTests.Extensibility
             response.StatusCode.Should().Be(HttpStatusCode.Redirect);
             response.Headers.Location.ToString().Should().StartWith("https://client/callback");
 
-            var authorization = new IdentityModel.Client.AuthorizeResponse(response.Headers.Location.ToString());
+            var authorization = new IdentityModelClient.AuthorizeResponse(response.Headers.Location.ToString());
             authorization.IsError.Should().BeFalse();
             authorization.IdentityToken.Should().NotBeNull();
 
             var payload = authorization.IdentityToken.Split('.')[1];
-            var json = Encoding.UTF8.GetString(Base64Url.Decode(payload));
+            var json = Encoding.UTF8.GetString(Base64UrlHelper.DecodeFromString(payload));
             var obj = DJson.Parse(json);
 
             obj["foo"].Should().NotBeNull();
@@ -86,7 +92,7 @@ namespace IdentityServer.IntegrationTests.Extensibility
         {
             var claims = new Claim[]
             {
-                new Claim("foo", "bar")
+                new("foo", "bar")
             };
             context.AddRequestedClaims(claims);
             return Task.CompletedTask;

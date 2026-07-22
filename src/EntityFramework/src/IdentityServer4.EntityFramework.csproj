@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <PackageId>Tec.IdentityServer4.EntityFramework</PackageId>
-    <TargetFrameworks>net9.0;net8.0;net6.0</TargetFrameworks>
+    <TargetFrameworks>net11.0;net10.0;net9.0;net8.0;net6.0</TargetFrameworks>
     
     <Description>EntityFramework persistence layer for IdentityServer4</Description>
     <Authors>Brock Allen;Dominick Baier;Scott Brady</Authors>
@@ -21,6 +21,10 @@
     <AssemblyOriginatorKeyFile>../../../tec.snk</AssemblyOriginatorKeyFile>
     <SignAssembly>true</SignAssembly>
     <!--<PublicSign Condition="'$(OS)' != 'Windows_NT'">true</PublicSign>-->
+
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <SuppressTfmSupportBuildErrors>true</SuppressTfmSupportBuildErrors>
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -36,4 +40,14 @@
     <PackageReference Include="Tec.IdentityServer4" />
     <PackageReference Include="Tec.IdentityServer4.EntityFramework.Storage" />
   </ItemGroup>
+
+  <ItemGroup>
+    <!-- AutoMapper@11.0.0/13.0.1/14.0.0 -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-rvv3-g6hj-g44x" />
+    <!-- Microsoft.Extensions.Caching.Memory 6.0.0,8.0.0 -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-qj66-m88j-hmgj" />
+    <!-- Microsoft.IdentityModel.JsonWebTokens@6.11.1 System.IdentityModel.Tokens.Jwt@6.11.1 -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-59j7-ghrg-fj52" />
+  </ItemGroup>
+
 </Project>

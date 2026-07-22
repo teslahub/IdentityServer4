@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net9.0;net8.0;net6.0</TargetFrameworks>
+    <TargetFrameworks>net11.0;net10.0;net9.0;net8.0;net6.0</TargetFrameworks>
 
     <PackageId>Tec.IdentityServer4.Storage</PackageId>
     <Description>Storage interfaces and models for IdentityServer4</Description>
@@ -22,6 +22,10 @@
     <!--<PublicSign Condition="'$(OS)' != 'Windows_NT'">true</PublicSign>-->
 
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <SuppressTfmSupportBuildErrors>true</SuppressTfmSupportBuildErrors>
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -34,7 +38,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="IdentityModel" />
+    <PackageReference Include="Duende.IdentityModel" Condition="'$(NET_8_0_UP)' == true"  />
+    <PackageReference Include="IdentityModel" Condition="'$(NET_7_0_LESS)' == true"  />
   </ItemGroup>
 
 </Project>
