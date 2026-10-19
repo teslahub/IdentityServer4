@@ -150,7 +150,7 @@ namespace IdentityServer4.Validation
                 hash = sha.ComputeHash(bytes);
             }
 
-            return Base64UrlHelper.EncodeToString(hash) + "." + salt + "test";
+            return Base64UrlHelper.EncodeToString(hash) + "." + salt;
         }
     }
 }
